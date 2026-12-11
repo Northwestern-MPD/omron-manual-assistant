@@ -27,6 +27,7 @@ export type ChatAction =
   | { type: 'event'; event: ChatEvent }
   | { type: 'writing' }
   | { type: 'failed'; message: string }
+  | { type: 'drop-last' }
   | { type: 'reset' };
 
 const ORDER: Stage[] = ['checking', 'reading', 'writing', 'done'];
@@ -46,6 +47,8 @@ export function chatReducer(state: ChatState, action: ChatAction): ChatState {
       return updateLast(state, (t) => (t.stage === 'reading' ? { ...t, stage: 'writing' } : t));
     case 'failed':
       return { ...updateLast(state, (t) => ({ ...t, stage: 'error', error: action.message })), busy: false };
+    case 'drop-last':
+      return { ...state, busy: false, turns: state.turns.slice(0, -1) };
     case 'reset':
       return initialChat;
     case 'event': {
@@ -90,7 +93,14 @@ export type Block =
   | { kind: 'p'; text: string }
   | { kind: 'ol'; items: string[] }
   | { kind: 'ul'; items: string[] }
+  | { kind: 'warning'; items: string[] }
   | { kind: 'source'; text: string };
+
+/** The manual's own cautions: shown boxed so they can't be missed. */
+const WARNING = /(\bDO NOT\b|^Do not use\b|^(Warning|Caution|Danger)\b|\bcontraindicat)/;
+function isWarning(text: string): boolean {
+  return WARNING.test(text);
+}
 
 /** Lays out the reply: paragraphs, numbered steps, bullet lists, and the "From the manual" line. */
 export function toBlocks(text: string): Block[] {
@@ -105,7 +115,9 @@ export function toBlocks(text: string): Block[] {
     const numbered = line.match(/^\d+[.)]\s+(.+)$/);
     const bullet = line.match(/^[-*•]\s+(.+)$/);
     const last = blocks.at(-1);
+    const content = bullet?.[1] ?? line;
     if (source) blocks.push({ kind: 'source', text: source[1] });
+    else if (!numbered && isWarning(content)) last?.kind === 'warning' ? last.items.push(content) : blocks.push({ kind: 'warning', items: [content] });
     else if (numbered) last?.kind === 'ol' ? last.items.push(numbered[1]) : blocks.push({ kind: 'ol', items: [numbered[1]] });
     else if (bullet) last?.kind === 'ul' ? last.items.push(bullet[1]) : blocks.push({ kind: 'ul', items: [bullet[1]] });
     else if (last?.kind === 'p' && last.text) last.text += ` ${line}`;

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { BookOpen, Building2, Mail, OctagonAlert, ShieldCheck, Trash2 } from 'lucide-react';
-import { SafetyStrip, TopBar } from '@/components/shell';
+import { SafetyStrip, TopBar, ZONES } from '@/components/shell';
 
 const POINTS = [
   { Icon: BookOpen, text: "This assistant answers questions about using your Omron BCM-500 scale, from its manual. It can't give medical advice." },
@@ -50,6 +50,30 @@ export default function PrivacyPage() {
               </li>
             ))}
           </ul>
+          <section aria-labelledby="key-heading" className="space-y-3">
+            <h2 id="key-heading" className="text-[1.375rem] font-bold">How answers are marked</h2>
+            <ul className="space-y-2">
+              {(
+                [
+                  ['in_manual', 'An answer from your scale\'s manual.'],
+                  ['out_of_scope', 'Something the manual can\'t answer, with who can help.'],
+                  ['urgent', 'You mentioned a symptom. Please contact your doctor right away.'],
+                  ['emergency', 'Possible emergency. Please call 911 now.'],
+                ] as const
+              ).map(([level, meaning]) => {
+                const z = ZONES[level];
+                return (
+                  <li key={level} className={`flex items-start gap-3 rounded-xl border-2 px-4 py-3 ${z.border} ${z.band}`}>
+                    <z.Icon aria-hidden className={`mt-0.5 size-6 shrink-0 ${z.ink}`} strokeWidth={2.25} />
+                    <span>
+                      <span className={`block font-bold ${z.ink}`}>{z.label}</span>
+                      <span className="text-ink">{meaning}</span>
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
           <p className="text-small text-ink-2">
             Ask My Scale is an independent class project. It is not made by, endorsed by or affiliated with Omron.
           </p>

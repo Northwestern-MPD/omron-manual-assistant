@@ -84,7 +84,7 @@ export default function HistoryPage() {
               <li key={c.id}>
                 <Link href={`/history/${c.id}`} className="flex min-h-16 items-center justify-between gap-3 px-5 py-3 text-ink no-underline hover:bg-ground">
                   <span className="min-w-0">
-                    <span className="block truncate font-bold">{c.titleRedacted}</span>
+                    <span className="line-clamp-2 font-bold">{c.titleRedacted}</span>
                     <span className="block text-small text-ink-2">{when(c.lastActiveAt)}</span>
                   </span>
                   <ChevronRight aria-hidden className="size-5 shrink-0 text-ink-2" />

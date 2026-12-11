@@ -68,9 +68,9 @@ export const ZONES: Record<TriageLevel, { label: string; detail: string; Icon: t
     label: 'Not in the manual',
     detail: 'Who can help',
     Icon: Info,
-    band: 'bg-care',
+    band: 'bg-ground',
     border: 'border-line-strong',
-    ink: 'text-care-ink',
+    ink: 'text-ink',
   },
 };
 

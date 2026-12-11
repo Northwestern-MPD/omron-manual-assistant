@@ -4,7 +4,7 @@ import { useEffect, useReducer, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowUp, ChevronRight, History, Plus } from 'lucide-react';
 import { chatReducer, initialChat, parseSse } from '@/lib/chat/client';
-import { AnswerCard } from './answer';
+import { AnswerCard, ErrorCard } from './answer';
 import { Progress } from './progress';
 import { BarLink, SafetyStrip, TopBar } from './shell';
 
@@ -43,9 +43,9 @@ export function Chat({ continueId }: { continueId?: string }) {
     endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
   }, [state.turns.length, current?.stage]);
 
-  async function ask(question: string) {
+  async function ask(question: string, retrying = false) {
     const q = question.trim();
-    if (!q || state.busy) return;
+    if (!q || (state.busy && !retrying)) return;
     dispatch({ type: 'ask', question: q });
     setDraft('');
     try {
@@ -72,6 +72,11 @@ export function Chat({ continueId }: { continueId?: string }) {
     } catch {
       dispatch({ type: 'failed', message: 'Your connection dropped. Please check it and try again.' });
     }
+  }
+
+  function retry(question: string) {
+    dispatch({ type: 'drop-last' });
+    void ask(question, true);
   }
 
   function startOver() {
@@ -141,11 +146,12 @@ export function Chat({ continueId }: { continueId?: string }) {
                   {turn.question}
                 </p>
                 {turn.stage === 'error' ? (
-                  <p role="alert" className="rounded-2xl border-2 border-line-strong bg-sheet px-5 py-4">
-                    {turn.error}
-                  </p>
+                  <ErrorCard
+                    message={turn.error ?? 'Something went wrong.'}
+                    onRetry={i === state.turns.length - 1 && !state.busy ? () => retry(turn.question) : undefined}
+                  />
                 ) : turn.notice?.level === 'emergency' || turn.stage === 'done' ? (
-                  <AnswerCard turn={turn} />
+                  <AnswerCard turn={turn} onAsk={state.busy ? undefined : ask} />
                 ) : (
                   <>
                     {turn.notice?.level === 'urgent' && (

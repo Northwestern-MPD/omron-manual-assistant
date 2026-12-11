@@ -39,7 +39,7 @@ export function Progress({ stage }: { stage: Stage }) {
           );
         })}
       </ul>
-      <p className="mt-4 text-small text-ink-2">This can take up to a minute while we double-check safety.</p>
+      <p className="mt-4 text-small text-ink-2">This can take a minute or so while we double-check safety.</p>
     </div>
   );
 }

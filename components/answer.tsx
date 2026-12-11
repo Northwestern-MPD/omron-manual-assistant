@@ -1,6 +1,6 @@
 'use client';
 
-import { BookOpen, Check, Phone } from 'lucide-react';
+import { BookOpen, Check, ChevronRight, CircleAlert, Phone, RotateCcw, Stethoscope } from 'lucide-react';
 import { toBlocks, type Turn } from '@/lib/chat/client';
 import { CUSTOMER_CARE_PHONE, URGENT_LINE } from '@/lib/safety/levels';
 import { ZONES, ZoneHeader } from './shell';
@@ -14,7 +14,7 @@ function Rich({ text }: { text: string }) {
   );
 }
 
-export function ReplyBody({ text }: { text: string }) {
+export function ReplyBody({ text, onAsk }: { text: string; onAsk?: (q: string) => void }) {
   return (
     <div className="space-y-4">
       {toBlocks(text).map((b, i) => {
@@ -31,6 +31,39 @@ export function ReplyBody({ text }: { text: string }) {
                 </li>
               ))}
             </ol>
+          );
+        if (b.kind === 'warning')
+          return (
+            <div key={i} className="rounded-xl border-2 border-ink bg-sheet px-4 py-3">
+              <p className="mb-1.5 flex items-center gap-2 font-bold">
+                <CircleAlert aria-hidden className="size-5 shrink-0" strokeWidth={2.5} /> Manual warning
+              </p>
+              <ul className="space-y-1.5">
+                {b.items.map((item, j) => (
+                  <li key={j} className="font-bold"><Rich text={item} /></li>
+                ))}
+              </ul>
+            </div>
+          );
+        if (b.kind === 'ul' && onAsk && b.items.every((item) => item.trim().replace(/["']/g, '').endsWith('?')))
+          return (
+            <ul key={i} className="space-y-2">
+              {b.items.map((item, j) => {
+                const q = item.trim().replace(/^["“]|["”]$/g, '');
+                return (
+                  <li key={j}>
+                    <button
+                      type="button"
+                      onClick={() => onAsk(q)}
+                      className="flex min-h-12 w-full items-center justify-between gap-3 rounded-xl border border-line bg-sheet px-4 py-2.5 text-left hover:border-shell-2"
+                    >
+                      <span>{q}</span>
+                      <ChevronRight aria-hidden className="size-5 shrink-0 text-ink-2" />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
           );
         if (b.kind === 'ul')
           return (
@@ -58,25 +91,28 @@ export function ReplyBody({ text }: { text: string }) {
 
 function CareContacts() {
   return (
-    <div className="grid gap-2 sm:grid-cols-2">
-      <a
-        href={`tel:${CUSTOMER_CARE_PHONE}`}
-        className="flex min-h-12 items-center gap-3 rounded-xl border border-line-strong bg-sheet px-4 py-2 text-care-ink no-underline hover:border-care-ink"
-      >
-        <Phone aria-hidden className="size-5 shrink-0" />
-        <span className="leading-snug">
-          <span className="block text-small">Scale problems</span>
-          <span className="font-bold">Omron care <span className="whitespace-nowrap">{CUSTOMER_CARE_PHONE}</span></span>
-        </span>
-      </a>
-      <div className="flex min-h-12 items-center gap-3 rounded-xl border border-line-strong bg-sheet px-4 py-2 text-care-ink">
-        <Phone aria-hidden className="size-5 shrink-0" />
-        <span className="leading-snug">
-          <span className="block text-small">Health questions</span>
-          <span className="font-bold">Your doctor</span>
-        </span>
+    <section aria-labelledby="care-contacts" className="space-y-2.5">
+      <h3 id="care-contacts" className="font-bold">Your care contacts</h3>
+      <div className="grid gap-2 sm:grid-cols-2">
+        <a
+          href={`tel:${CUSTOMER_CARE_PHONE}`}
+          className="flex min-h-12 items-center gap-3 rounded-xl border-2 border-shell bg-sheet px-4 py-2 text-ink no-underline hover:bg-ground"
+        >
+          <Phone aria-hidden className="size-5 shrink-0 text-shell" />
+          <span className="leading-snug">
+            <span className="block text-small text-ink-2">For problems with the scale</span>
+            <span className="font-bold">Call Omron care <span className="whitespace-nowrap">{CUSTOMER_CARE_PHONE}</span></span>
+          </span>
+        </a>
+        <div className="flex min-h-12 items-center gap-3 rounded-xl bg-ground px-4 py-2 text-ink">
+          <Stethoscope aria-hidden className="size-5 shrink-0 text-ink-2" />
+          <span className="leading-snug">
+            <span className="block text-small text-ink-2">For questions about your health</span>
+            <span className="font-bold">Talk to your doctor</span>
+          </span>
+        </div>
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -99,7 +135,7 @@ export function EmergencyCard({ text }: { text: string }) {
   );
 }
 
-export function AnswerCard({ turn }: { turn: Turn }) {
+export function AnswerCard({ turn, onAsk }: { turn: Turn; onAsk?: (q: string) => void }) {
   const level = turn.level ?? (turn.notice?.level === 'urgent' ? 'urgent' : 'in_manual');
   if (turn.notice?.level === 'emergency') return <EmergencyCard text={turn.notice.text} />;
   const z = ZONES[level];
@@ -112,7 +148,7 @@ export function AnswerCard({ turn }: { turn: Turn }) {
             {turn.notice.text || URGENT_LINE}
           </p>
         )}
-        <ReplyBody text={turn.reply} />
+        <ReplyBody text={turn.reply} onAsk={level === 'out_of_scope' ? onAsk : undefined} />
         {level === 'out_of_scope' && <CareContacts />}
         {turn.saved !== undefined && (
           <p className="flex items-center gap-2 text-small text-ink-2">
@@ -127,5 +163,22 @@ export function AnswerCard({ turn }: { turn: Turn }) {
         )}
       </div>
     </article>
+  );
+}
+
+export function ErrorCard({ message, onRetry }: { message: string; onRetry?: () => void }) {
+  return (
+    <div role="alert" className="space-y-4 rounded-2xl border-2 border-line-strong bg-sheet px-5 py-4">
+      <p>{message}</p>
+      {onRetry && (
+        <button
+          type="button"
+          onClick={onRetry}
+          className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-shell px-5 font-bold text-shell-ink hover:bg-shell-2"
+        >
+          <RotateCcw aria-hidden className="size-5" /> Try again
+        </button>
+      )}
+    </div>
   );
 }

@@ -89,3 +89,28 @@ describe('toBlocks', () => {
     ]);
   });
 });
+
+describe('manual warnings', () => {
+  it('pulls the manual\'s cautions out into warning blocks', () => {
+    const blocks = toBlocks(
+      'No, please don\'t use this scale.\n\nThe manual says: DO NOT use this device if you have a cardiac pacemaker.\n\nKeep in mind:\n- Always stand barefoot.\n- Do not use this monitor when your feet are wet.\n- Warning: keep batteries away from children.',
+    );
+    expect(blocks).toEqual([
+      { kind: 'p', text: "No, please don't use this scale." },
+      { kind: 'warning', items: ['The manual says: DO NOT use this device if you have a cardiac pacemaker.'] },
+      { kind: 'p', text: 'Keep in mind:' },
+      { kind: 'ul', items: ['Always stand barefoot.'] },
+      { kind: 'warning', items: ['Do not use this monitor when your feet are wet.', 'Warning: keep batteries away from children.'] },
+    ]);
+  });
+});
+
+describe('retry', () => {
+  it('drops a failed turn so the same question can be sent again', () => {
+    const failed = chatReducer(chatReducer(initialChat, { type: 'ask', question: 'How do I pair?' }), { type: 'failed', message: 'x' });
+    const s = chatReducer(failed, { type: 'drop-last' });
+    expect(s.turns).toHaveLength(0);
+    expect(s.busy).toBe(false);
+  });
+});
+
