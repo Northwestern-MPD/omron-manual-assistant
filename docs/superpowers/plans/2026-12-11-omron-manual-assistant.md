@@ -214,7 +214,13 @@ Source: `Body Composition Monitor and Scale Manual.pdf.md` (63 KB, 1,472 lines) 
   - `recordRedactionFailure(service, stage: 'redactor_missing' | 'redactor_error' | 'scrub_reject'): Promise<void>`
   - `listIdleSessions(service, olderThanMinutes: number): Promise<{ conversationId: string; sessionId: string }[]>`
 
-- [ ] **Step 1:** Write the migration. It creates the tables and columns exactly as spec §9.5, plus `conversations.locked_until timestamptz null`, used to stop two messages from being sent to one session at once. It follows these rules:
+- [ ] **Step 1:** Write the migration. It creates these tables:
+  - `profiles(user_id uuid pk references auth.users, privacy_ack_at timestamptz)`
+  - `conversations(id uuid pk, user_id uuid, title_redacted text, managed_session_id text null, locked_until timestamptz null, created_at, last_active_at)`. `locked_until` stops two messages from being sent to one session at once.
+  - `messages(id uuid pk, conversation_id uuid, role text, content_redacted text, triage_level text null, created_at)`
+  - `redaction_failures(id bigint pk, created_at, stage text)`
+
+  There is no column for raw text. It follows these rules:
   - `messages.role` is checked to be `user` or `assistant`.
   - `messages.triage_level` is checked against the four levels.
   - Deletes cascade from `conversations` to `messages`.
@@ -255,8 +261,8 @@ Source: `Body Composition Monitor and Scale Manual.pdf.md` (63 KB, 1,472 lines) 
   6. After the reply, delegate to Redactor with the patient message and your reply.
 
   Never use outside knowledge, and never interpret readings. If the manual doesn't cover a device question, treat it as `out_of_scope`. Use plain language and numbered short steps.
-- **safety-triage.md.** Classify into the four levels using the spec §7 definitions; when unsure, pick the more urgent level. Output only JSON `{"level": "...", "reason": "..."}`.
-- **redactor.md.** Apply the spec §9.3 rules for what to remove and what to keep, with the pacemaker example. Over-remove when unsure. Output only JSON `{"user": "...", "assistant": "..."}`.
+- **safety-triage.md.** Classify into the four levels, using the definitions and examples under "How the bot responds" in the design; when unsure, pick the more urgent level. Output only JSON `{"level": "...", "reason": "..."}`.
+- **redactor.md.** Apply the design's "What gets removed" and "What stays" rules, with the pacemaker example. Over-remove when unsure. Output only JSON `{"user": "...", "assistant": "..."}`.
 
 - [ ] **Step 1: Write failing tests** in `config.test.ts`:
   - the model ids equal the `MODELS` values
@@ -311,7 +317,7 @@ Source: `Body Composition Monitor and Scale Manual.pdf.md` (63 KB, 1,472 lines) 
   - `handleMessage(input: { db: SupabaseClient; service: SupabaseClient; conversationId?: string; message: string; account: { email?: string; name?: string } }, emit: (e: ChatEvent) => void): Promise<void>`
   - `encodeSse(e: ChatEvent): string` in `sse.ts`
 
-**Flow (spec §9.3), in this order:**
+**Flow, in this order:**
 1. Scrub the message.
 2. Run `checkKeywords` on the original text.
 3. If it's an emergency:
@@ -324,7 +330,7 @@ Source: `Body Composition Monitor and Scale Manual.pdf.md` (63 KB, 1,472 lines) 
 7. If triage is missing and the level is `urgent`, emit a `notice` with `URGENT_LINE`.
 8. Save only when the redaction is present **and** `scrubIdentifiers` leaves it unchanged; otherwise call `recordRedactionFailure` and send `done{saved:false}`.
 9. Release the lock with `unlock` in a `finally`.
-10. Log one line, `console.info(JSON.stringify({ evt: 'turn', conversationId, level, ms, saved, triageRan }))`. This measures time to trusted value (spec §11) and never includes text.
+10. Log one line, `console.info(JSON.stringify({ evt: 'turn', conversationId, level, ms, saved, triageRan }))`. This measures time to trusted value and never includes text.
 
 - [ ] **Step 1: Write failing tests** with fakes for the repo and the agent wrapper:
   - `emergency short-circuits`: "my chest hurts, how do I change the batteries?" → emits only `notice(EMERGENCY_MESSAGE)` and `done`; `streamTurn` is never called. *(Review Focus 1)*
@@ -348,7 +354,7 @@ Source: `Body Composition Monitor and Scale Manual.pdf.md` (63 KB, 1,472 lines) 
 
 **Interfaces:**
 - Consumes: `handleMessage`, repo, `deleteSession`.
-- Produces: `requireUser(): Promise<{ db: SupabaseClient; user: { id: string; email?: string; name?: string } }>`, which throws `HttpError(401)`. Routes as spec §9.6. `POST /api/chat` returns `text/event-stream` built from `encodeSse`.
+- Produces: `requireUser(): Promise<{ db: SupabaseClient; user: { id: string; email?: string; name?: string } }>`, which throws `HttpError(401)`. Routes: `POST /api/privacy-ack`; `POST /api/chat` with body `{ conversationId?, message }`; `GET /api/conversations`; `GET /api/conversations/:id`; `DELETE /api/conversations` (all history and sessions). `POST /api/chat` returns `text/event-stream` built from `encodeSse`.
 
 - [ ] **Step 1: Write failing tests** (route handlers called directly, with mocked deps):
   - every route returns 401 without a user
@@ -419,11 +425,11 @@ Source: `Body Composition Monitor and Scale Manual.pdf.md` (63 KB, 1,472 lines) 
 **Interfaces:**
 - Consumes: the Task 9 routes and the `ChatEvent` stream (Task 8).
 
-- [ ] **Step 1:** Run the Impeccable skill to design the five screens from spec §9.7–9.8:
+- [ ] **Step 1:** Run the Impeccable skill to design the five screens described under "Screens" in the design:
   - mobile-first
   - large text
   - an emergency `notice` that looks unmistakably different from everything else
-  - the privacy notice text from §9.7
+  - the privacy notice text, word for word from the design
   
   Save its design notes under `docs/`.
 - [ ] **Step 2:** Build the screens. Chat renders `notice` events before the streamed `delta` text, and shows a quiet "Not saved to your history" when `done.saved` is false. History is read-only, and a new question there starts a new session seeded with the history. "Delete my history" asks for confirmation, then calls the DELETE route.
