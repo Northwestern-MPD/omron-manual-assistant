@@ -89,6 +89,21 @@ describe('repo', () => {
     expect(opsOf(calls[0], 'not')[0]).toEqual(['managed_session_id', 'is', null]);
   });
 
+  it('listLiveSessions returns conversation and session ids together', async () => {
+    const { client, calls } = fakeSupabase({
+      conversations: [{ data: [{ id: 'c1', managed_session_id: 's1' }] }],
+    });
+    expect(await repo.listLiveSessions(client)).toEqual([{ conversationId: 'c1', sessionId: 's1' }]);
+    expect(opsOf(calls[0], 'not')[0]).toEqual(['managed_session_id', 'is', null]);
+  });
+
+  it('setTitle stores a redacted title for one conversation', async () => {
+    const { client, calls } = fakeSupabase();
+    await repo.setTitle(client, 'c1', 'Pairing help');
+    expect(opsOf(calls[0], 'update')[0][0]).toEqual({ title_redacted: 'Pairing help' });
+    expect(opsOf(calls[0], 'eq')).toContainEqual(['id', 'c1']);
+  });
+
   it('tryLock uses the atomic lock function', async () => {
     const { client, calls } = fakeSupabase({ 'rpc:try_lock_conversation': [{ data: false }] });
     expect(await repo.tryLock(client, 'c1', 120)).toBe(false);

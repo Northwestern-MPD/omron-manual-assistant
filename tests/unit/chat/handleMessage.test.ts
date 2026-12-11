@@ -1,0 +1,190 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { ConversationBusyError, ConversationNotFoundError, handleMessage, type ChatEvent, type HandleDeps } from '@/lib/chat/handleMessage';
+import { AgentUnavailableError, type TurnResult } from '@/lib/agents/managed';
+import { CUSTOMER_CARE_PHONE, EMERGENCY_MESSAGE, URGENT_LINE } from '@/lib/safety/levels';
+
+const db = {} as SupabaseClient;
+const service = {} as SupabaseClient;
+
+function makeDeps(turn: Partial<TurnResult> | (() => Promise<TurnResult>) = {}, opts: { lock?: boolean; existing?: { managedSessionId: string | null } | null; liveSessions?: { conversationId: string; sessionId: string }[] } = {}) {
+  const repo = {
+    getConversation: vi.fn(async (_db: unknown, id: string) =>
+      opts.existing === undefined ? null : opts.existing && { id, managedSessionId: opts.existing.managedSessionId, lastActiveAt: 't' },
+    ),
+    createConversation: vi.fn(async () => ({ id: 'conv_new' })),
+    setSessionId: vi.fn(async () => {}),
+    setTitle: vi.fn(async () => {}),
+    touchConversation: vi.fn(async () => {}),
+    saveTurn: vi.fn(async () => {}),
+    listMessages: vi.fn(async () => [
+      { role: 'user' as const, content: 'How do I pair?', level: 'in_manual' as const, createdAt: 't' },
+      { role: 'assistant' as const, content: 'Open the app.', level: 'in_manual' as const, createdAt: 't' },
+    ]),
+    listLiveSessions: vi.fn(async () => opts.liveSessions ?? []),
+    tryLock: vi.fn(async () => opts.lock ?? true),
+    unlock: vi.fn(async () => {}),
+    recordRedactionFailure: vi.fn(async () => {}),
+  };
+  const defaultTurn: TurnResult = {
+    replyText: 'Open the battery cover.',
+    triage: { level: 'in_manual', reason: 'device' },
+    redaction: { user: 'How do I change batteries?', assistant: 'Open the battery cover.' },
+  };
+  const agent = {
+    startSession: vi.fn(async () => 'sess_new'),
+    deleteSession: vi.fn(async () => {}),
+    streamTurn: vi.fn(async (_s: string, _t: string, onDelta: (t: string) => void) => {
+      if (typeof turn === 'function') return turn();
+      const result = { ...defaultTurn, ...turn };
+      onDelta(result.replyText);
+      return result;
+    }),
+  };
+  return { repo, agent, deps: { repo, agent } as unknown as HandleDeps };
+}
+
+async function run(message: string, deps: HandleDeps, conversationId?: string) {
+  const events: ChatEvent[] = [];
+  await handleMessage({ db, service, userId: 'u1', conversationId, message, account: { email: 'pat@mail.com', name: 'Pat Lee' } }, (e) => events.push(e), deps);
+  return events;
+}
+
+let logSpies: ReturnType<typeof vi.spyOn>[] = [];
+beforeEach(() => {
+  logSpies = (['log', 'info', 'warn', 'error', 'debug'] as const).map((m) => vi.spyOn(console, m).mockImplementation(() => {}));
+});
+afterEach(() => logSpies.forEach((s) => s.mockRestore()));
+
+describe('handleMessage', () => {
+  it('emergency short-circuits: only the fixed 911 message, the agent is never called', async () => {
+    const { deps, agent, repo } = makeDeps();
+    const events = await run('my chest hurts, how do I change the batteries?', deps);
+    expect(events.filter((e) => e.type === 'notice')).toEqual([{ type: 'notice', level: 'emergency', text: EMERGENCY_MESSAGE }]);
+    expect(events.some((e) => e.type === 'delta')).toBe(false);
+    expect(events.at(-1)).toEqual({ type: 'done', saved: true });
+    expect(agent.streamTurn).not.toHaveBeenCalled();
+    expect(repo.saveTurn).toHaveBeenCalledWith(db, 'conv_new', {
+      user: '[message withheld: emergency]',
+      assistant: EMERGENCY_MESSAGE,
+      level: 'emergency',
+    });
+  });
+
+  it('sends the agent the scrubbed text, never the raw identifiers', async () => {
+    const { deps, agent } = makeDeps();
+    await run('I am Pat, email pat@mail.com, how do I pair?', deps);
+    const sent = agent.streamTurn.mock.calls[0][1] as string;
+    expect(sent).not.toContain('pat@mail.com');
+    expect(sent).not.toMatch(/\bPat\b/);
+    expect(sent).toContain('how do I pair?');
+  });
+
+  it('shows the doctor line first when the keyword check finds an urgent symptom', async () => {
+    const { deps } = makeDeps({ triage: null });
+    const events = await run('I feel dizzy, how do I pair?', deps);
+    const firstContent = events.find((e) => e.type === 'notice' || e.type === 'delta');
+    expect(firstContent).toEqual({ type: 'notice', level: 'urgent', text: URGENT_LINE });
+  });
+
+  it('saves the redacted turn with the most urgent level', async () => {
+    const { deps, repo } = makeDeps({
+      triage: { level: 'urgent', reason: 'r' },
+      redaction: { user: 'I have [health detail removed], can I use this?', assistant: 'Please do not use it.' },
+    });
+    const events = await run('I have a pacemaker, can I use this?', deps);
+    expect(repo.saveTurn).toHaveBeenCalledWith(db, 'conv_new', {
+      user: 'I have [health detail removed], can I use this?',
+      assistant: 'Please do not use it.',
+      level: 'urgent',
+    });
+    expect(repo.setTitle).toHaveBeenCalledWith(db, 'conv_new', 'I have [health detail removed], can I use this?');
+    expect(events.at(-1)).toEqual({ type: 'done', saved: true });
+  });
+
+  it('fails closed when the Redactor did not report: nothing saved', async () => {
+    const { deps, repo } = makeDeps({ redaction: null });
+    const events = await run('How do I pair?', deps);
+    expect(repo.saveTurn).not.toHaveBeenCalled();
+    expect(repo.recordRedactionFailure).toHaveBeenCalledWith(service, 'redactor_missing');
+    expect(events.at(-1)).toEqual({ type: 'done', saved: false });
+  });
+
+  it('rejects a leaky redaction that still contains identifiers', async () => {
+    const { deps, repo } = makeDeps({ redaction: { user: 'call me at 312-555-0199', assistant: 'ok' } });
+    const events = await run('How do I pair?', deps);
+    expect(repo.saveTurn).not.toHaveBeenCalled();
+    expect(repo.recordRedactionFailure).toHaveBeenCalledWith(service, 'scrub_reject');
+    expect(events.at(-1)).toEqual({ type: 'done', saved: false });
+  });
+
+  it('refuses a second message while one is still being answered', async () => {
+    const { deps, agent } = makeDeps({}, { lock: false, existing: { managedSessionId: 's1' } });
+    await expect(run('How do I pair?', deps, 'c1')).rejects.toBeInstanceOf(ConversationBusyError);
+    expect(agent.streamTurn).not.toHaveBeenCalled();
+  });
+
+  it('says so kindly, with the customer care number, when the agent is unavailable', async () => {
+    const { deps, repo } = makeDeps(async () => {
+      throw new AgentUnavailableError('timeout');
+    });
+    const events = await run('How do I pair?', deps);
+    const err = events.find((e) => e.type === 'error') as { message: string };
+    expect(err.message).toContain(CUSTOMER_CARE_PHONE);
+    expect(repo.saveTurn).not.toHaveBeenCalled();
+    expect(repo.unlock).toHaveBeenCalled();
+  });
+
+  it('clears the patient\'s other live sessions before starting a new conversation', async () => {
+    const { deps, agent, repo } = makeDeps({}, { liveSessions: [{ conversationId: 'c_old', sessionId: 's_old' }] });
+    await run('How do I pair?', deps);
+    expect(agent.deleteSession).toHaveBeenCalledWith('s_old');
+    expect(repo.setSessionId).toHaveBeenCalledWith(db, 'c_old', null);
+    expect(agent.deleteSession.mock.invocationCallOrder[0]).toBeLessThan(agent.startSession.mock.invocationCallOrder[0]);
+  });
+
+  it('reuses the live session of an existing conversation', async () => {
+    const { deps, agent } = makeDeps({}, { existing: { managedSessionId: 's1' } });
+    await run('And how do I unpair?', deps, 'c1');
+    expect(agent.startSession).not.toHaveBeenCalled();
+    expect(agent.streamTurn.mock.calls[0][0]).toBe('s1');
+  });
+
+  it('starts a fresh session seeded with the cleaned history when reopening an old conversation', async () => {
+    const { deps, agent, repo } = makeDeps({}, { existing: { managedSessionId: null } });
+    await run('And how do I unpair?', deps, 'c1');
+    expect(agent.startSession).toHaveBeenCalled();
+    expect(repo.setSessionId).toHaveBeenCalledWith(db, 'c1', 'sess_new');
+    const sent = agent.streamTurn.mock.calls[0][1] as string;
+    expect(sent).toContain('How do I pair?');
+    expect(sent).toContain('Open the app.');
+    expect(sent.trim().endsWith('And how do I unpair?')).toBe(true);
+  });
+
+  it('throws for a conversation that does not exist or is not theirs', async () => {
+    const { deps } = makeDeps({}, { existing: null });
+    await expect(run('hi', deps, 'someone_else')).rejects.toBeInstanceOf(ConversationNotFoundError);
+  });
+
+  it('logs one turn record with timing and no text', async () => {
+    const { deps } = makeDeps();
+    await run('How do I pair?', deps);
+    const info = vi.mocked(console.info).mock.calls.map((c) => String(c[0]));
+    const record = info.map((l) => JSON.parse(l)).find((r) => r.evt === 'turn');
+    expect(record).toMatchObject({ evt: 'turn', conversationId: 'conv_new', level: 'in_manual', saved: true, triageRan: true });
+    expect(typeof record.ms).toBe('number');
+  });
+
+  it('never logs the patient\'s words', async () => {
+    const secret = 'I have a pacemaker and my email is pat@mail.com';
+    for (const turn of [{}, { redaction: null }, async () => { throw new AgentUnavailableError('x'); }] as const) {
+      const { deps } = makeDeps(turn as Parameters<typeof makeDeps>[0]);
+      await run(secret, deps);
+    }
+    await run('my chest hurts badly', makeDeps().deps);
+    const logged = logSpies.flatMap((s) => s.mock.calls.flat()).map(String).join('\n');
+    expect(logged).not.toContain('pacemaker');
+    expect(logged).not.toContain('pat@mail.com');
+    expect(logged).not.toContain('chest');
+  });
+});

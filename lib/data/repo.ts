@@ -93,6 +93,17 @@ export async function listLiveSessionIds(db: Db): Promise<string[]> {
   return rows.map((r) => r.managed_session_id);
 }
 
+export async function listLiveSessions(db: Db): Promise<{ conversationId: string; sessionId: string }[]> {
+  const rows = (check(
+    await db.from('conversations').select('id, managed_session_id').not('managed_session_id', 'is', null),
+  ) ?? []) as { id: string; managed_session_id: string }[];
+  return rows.map((r) => ({ conversationId: r.id, sessionId: r.managed_session_id }));
+}
+
+export async function setTitle(db: Db, conversationId: string, titleRedacted: string): Promise<void> {
+  check(await db.from('conversations').update({ title_redacted: titleRedacted }).eq('id', conversationId));
+}
+
 export async function tryLock(db: Db, conversationId: string, seconds: number): Promise<boolean> {
   const locked = check(
     await db.rpc('try_lock_conversation', { p_conversation_id: conversationId, p_seconds: seconds }),
