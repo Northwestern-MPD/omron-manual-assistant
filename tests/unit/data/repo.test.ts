@@ -131,6 +131,21 @@ describe('repo', () => {
     expect(opsOf(calls[0], 'insert')[0][0]).toEqual({ stage: 'scrub_reject' });
   });
 
+  it('recordOrphanSession stores a session id for the sweep to delete', async () => {
+    const { client, calls } = fakeSupabase();
+    await repo.recordOrphanSession(client, 's9');
+    expect(calls[0].target).toBe('orphan_sessions');
+    expect(opsOf(calls[0], 'upsert')[0][0]).toEqual({ session_id: 's9' });
+  });
+
+  it('listOrphanSessions and removeOrphanSession manage the retry list', async () => {
+    const { client, calls } = fakeSupabase({ orphan_sessions: [{ data: [{ session_id: 's9' }] }] });
+    expect(await repo.listOrphanSessions(client)).toEqual(['s9']);
+    await repo.removeOrphanSession(client, 's9');
+    expect(opsOf(calls[1], 'delete')).toHaveLength(1);
+    expect(opsOf(calls[1], 'eq')).toContainEqual(['session_id', 's9']);
+  });
+
   it('listIdleSessions finds live sessions older than the cutoff', async () => {
     const { client, calls } = fakeSupabase({
       conversations: [{ data: [{ id: 'c1', managed_session_id: 's1' }] }],

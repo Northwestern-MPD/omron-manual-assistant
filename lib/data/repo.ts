@@ -127,6 +127,20 @@ export async function recordRedactionFailure(
   check(await service.from('redaction_failures').insert({ stage }));
 }
 
+/** A session whose deletion failed after its conversation was deleted; the sweep retries it. */
+export async function recordOrphanSession(service: Db, sessionId: string): Promise<void> {
+  check(await service.from('orphan_sessions').upsert({ session_id: sessionId }));
+}
+
+export async function listOrphanSessions(service: Db): Promise<string[]> {
+  const rows = (check(await service.from('orphan_sessions').select('session_id')) ?? []) as { session_id: string }[];
+  return rows.map((r) => r.session_id);
+}
+
+export async function removeOrphanSession(service: Db, sessionId: string): Promise<void> {
+  check(await service.from('orphan_sessions').delete().eq('session_id', sessionId));
+}
+
 export async function listIdleSessions(
   service: Db,
   olderThanMinutes: number,
