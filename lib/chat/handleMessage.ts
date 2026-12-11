@@ -16,7 +16,7 @@ export type ChatEvent =
   | { type: 'notice'; level: 'emergency' | 'urgent'; text: string }
   | { type: 'status'; stage: 'checking' | 'reading' }
   | { type: 'delta'; text: string }
-  | { type: 'done'; saved: boolean }
+  | { type: 'done'; saved: boolean; level: TriageLevel }
   | { type: 'error'; message: string };
 
 export class ConversationBusyError extends Error {
@@ -109,7 +109,7 @@ export async function handleMessage(
       await repo.saveTurn(db, conversation.id, { user: EMERGENCY_SAVED_USER_TEXT, assistant: EMERGENCY_MESSAGE, level: 'emergency' });
       if (conversation.isNew) await repo.setTitle(db, conversation.id, 'Emergency message');
       log.saved = true;
-      emit({ type: 'done', saved: true });
+      emit({ type: 'done', saved: true, level: 'emergency' });
       return;
     }
 
@@ -167,7 +167,7 @@ export async function handleMessage(
         if (conversation.isNew) await repo.setTitle(db, conversation.id, titleFrom(red.user));
         log.saved = true;
       }
-      emit({ type: 'done', saved: log.saved });
+      emit({ type: 'done', saved: log.saved, level: log.level });
     } catch (err) {
       if (err instanceof ConversationBusyError) throw err;
       log.outcome = err instanceof AgentUnavailableError ? 'agent_unavailable' : 'error';

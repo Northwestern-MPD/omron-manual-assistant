@@ -3,6 +3,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   deleteHistory,
   getConversationMessages,
+  getPrivacyStatus,
   listHistory,
   postChat,
   postPrivacyAck,
@@ -40,7 +41,7 @@ function deps(over: Partial<{ signedIn: boolean; ack: string | null; handle: Api
       vi.fn(async (_input, emit: (e: ChatEvent) => void) => {
         emit({ type: 'meta', conversationId: 'c1' });
         emit({ type: 'delta', text: 'Hi' });
-        emit({ type: 'done', saved: true });
+        emit({ type: 'done', saved: true, level: 'in_manual' });
       }),
   };
   return d as unknown as ApiDeps & { repo: typeof repo; handleMessage: ReturnType<typeof vi.fn>; deleteSession: ReturnType<typeof vi.fn> };
@@ -53,6 +54,7 @@ describe('every route requires sign-in', () => {
   it.each([
     ['postChat', (d: ApiDeps) => postChat(chatReq({ message: 'hi' }), d)],
     ['postPrivacyAck', (d: ApiDeps) => postPrivacyAck(d)],
+    ['getPrivacyStatus', (d: ApiDeps) => getPrivacyStatus(d)],
     ['listHistory', (d: ApiDeps) => listHistory(d)],
     ['getConversationMessages', (d: ApiDeps) => getConversationMessages('c1', d)],
     ['deleteHistory', (d: ApiDeps) => deleteHistory(d)],
@@ -91,7 +93,7 @@ describe('POST /api/chat', () => {
     expect(res.headers.get('content-type')).toContain('text/event-stream');
     const body = await res.text();
     expect(body).toContain('data: {"type":"meta","conversationId":"c1"}');
-    expect(body).toContain('data: {"type":"done","saved":true}');
+    expect(body).toContain('data: {"type":"done","saved":true,"level":"in_manual"}');
   });
 
   it('returns 409 while a previous answer is still coming', async () => {
@@ -122,6 +124,11 @@ describe('history routes', () => {
     const d = deps();
     expect((await postPrivacyAck(d)).status).toBe(200);
     expect(d.repo.acknowledgePrivacy).toHaveBeenCalledWith(db, 'u1');
+  });
+
+  it('reports whether the privacy notice was accepted', async () => {
+    expect(await (await getPrivacyStatus(deps())).json()).toEqual({ accepted: true });
+    expect(await (await getPrivacyStatus(deps({ ack: null }))).json()).toEqual({ accepted: false });
   });
 
   it('lists conversations', async () => {

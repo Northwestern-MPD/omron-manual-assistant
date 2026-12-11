@@ -64,7 +64,7 @@ describe('handleMessage', () => {
     const events = await run('my chest hurts, how do I change the batteries?', deps);
     expect(events.filter((e) => e.type === 'notice')).toEqual([{ type: 'notice', level: 'emergency', text: EMERGENCY_MESSAGE }]);
     expect(events.some((e) => e.type === 'delta')).toBe(false);
-    expect(events.at(-1)).toEqual({ type: 'done', saved: true });
+    expect(events.at(-1)).toEqual({ type: 'done', saved: true, level: 'emergency' });
     expect(agent.streamTurn).not.toHaveBeenCalled();
     expect(repo.saveTurn).toHaveBeenCalledWith(db, 'conv_new', {
       user: '[message withheld: emergency]',
@@ -118,7 +118,7 @@ describe('handleMessage', () => {
       level: 'urgent',
     });
     expect(repo.setTitle).toHaveBeenCalledWith(db, 'conv_new', 'I have [health detail removed], can I use this?');
-    expect(events.at(-1)).toEqual({ type: 'done', saved: true });
+    expect(events.at(-1)).toEqual({ type: 'done', saved: true, level: 'urgent' });
   });
 
   it('fails closed when the Redactor did not report: nothing saved', async () => {
@@ -126,7 +126,7 @@ describe('handleMessage', () => {
     const events = await run('How do I pair?', deps);
     expect(repo.saveTurn).not.toHaveBeenCalled();
     expect(repo.recordRedactionFailure).toHaveBeenCalledWith(service, 'redactor_missing');
-    expect(events.at(-1)).toEqual({ type: 'done', saved: false });
+    expect(events.at(-1)).toEqual({ type: 'done', saved: false, level: 'in_manual' });
   });
 
   it('rejects a leaky redaction that still contains identifiers', async () => {
@@ -134,7 +134,7 @@ describe('handleMessage', () => {
     const events = await run('How do I pair?', deps);
     expect(repo.saveTurn).not.toHaveBeenCalled();
     expect(repo.recordRedactionFailure).toHaveBeenCalledWith(service, 'scrub_reject');
-    expect(events.at(-1)).toEqual({ type: 'done', saved: false });
+    expect(events.at(-1)).toEqual({ type: 'done', saved: false, level: 'in_manual' });
   });
 
   it('refuses a second message while one is still being answered', async () => {

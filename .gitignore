@@ -47,3 +47,6 @@ next-env.d.ts
 .superpowers/
 
 # NOTE: /docs is intentionally tracked - never ignore it
+
+# Impeccable runtime captures
+.impeccable/review/

@@ -95,6 +95,14 @@ export function postPrivacyAck(deps: ApiDeps): Promise<Response> {
   });
 }
 
+export function getPrivacyStatus(deps: ApiDeps): Promise<Response> {
+  return guarded(async () => {
+    const { db } = await deps.requireUser();
+    const { privacyAckAt } = await deps.repo.getProfile(db);
+    return json(200, { accepted: Boolean(privacyAckAt) });
+  });
+}
+
 export function listHistory(deps: ApiDeps): Promise<Response> {
   return guarded(async () => {
     const { db } = await deps.requireUser();

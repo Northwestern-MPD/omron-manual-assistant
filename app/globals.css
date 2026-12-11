@@ -1,26 +1,107 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/atkinson-hyperlegible-400-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../assets/fonts/atkinson-hyperlegible-700-latin.woff2") format("woff2");
+}
+
+/* Care zones: a calm sheet, an evergreen shell, and zone colours used only for the patient's situation. */
+@theme {
+  --font-sans: "Atkinson Hyperlegible", ui-sans-serif, system-ui, sans-serif;
+
+  --color-ground: #f2f5f2;
+  --color-sheet: #ffffff;
+  --color-ink: #15201b;
+  --color-ink-2: #3b4a43;
+  --color-line: #d3dcd6;
+  --color-line-strong: #a9b8af;
+
+  --color-shell: #163d2d;
+  --color-shell-2: #21543f;
+  --color-shell-ink: #f2f5f2;
+  --color-shell-ink-2: #c9dbd1;
+
+  --color-zone-green: #1d7347;
+  --color-zone-green-tint: #e2f1e7;
+  --color-zone-yellow: #d9a514;
+  --color-zone-yellow-ink: #5c4300;
+  --color-zone-yellow-tint: #fff3cf;
+  --color-zone-red: #b3261e;
+  --color-zone-red-tint: #fbe6e4;
+  --color-care: #e9eef2;
+  --color-care-ink: #23394d;
+
+  --text-body: 1.1875rem;
+  --text-body--line-height: 1.6;
+  --text-small: 1rem;
+  --text-small--line-height: 1.5;
+  --text-title: 1.875rem;
+  --text-title--line-height: 1.2;
+  --text-alarm: 1.625rem;
+  --text-alarm--line-height: 1.25;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--color-ground);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-ground);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+}
+
+::selection {
+  background: var(--color-zone-green-tint);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-shell-2);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+textarea {
+  caret-color: var(--color-shell-2);
+}
+
+a {
+  text-underline-offset: 0.2em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .step-active-dot {
+    animation: step-breathe 1.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  }
+  .answer-enter {
+    animation: answer-in 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+
+@keyframes step-breathe {
+  0%, 100% { transform: scale(0.7); opacity: 0.55; }
+  50% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes answer-in {
+  from { opacity: 0; transform: translateY(8px); filter: blur(2px); }
+  to { opacity: 1; transform: none; filter: none; }
 }
