@@ -129,6 +129,14 @@ describe('handleMessage', () => {
     expect(events.at(-1)).toEqual({ type: 'done', saved: false, level: 'in_manual' });
   });
 
+  it('still finishes normally if the failure counter itself cannot be recorded', async () => {
+    const { deps, repo } = makeDeps({ redaction: null });
+    repo.recordRedactionFailure.mockRejectedValueOnce(new Error('no service key'));
+    const events = await run('How do I pair?', deps);
+    expect(events.some((e) => e.type === 'error')).toBe(false);
+    expect(events.at(-1)).toEqual({ type: 'done', saved: false, level: 'in_manual' });
+  });
+
   it('rejects a leaky redaction that still contains identifiers', async () => {
     const { deps, repo } = makeDeps({ redaction: { user: 'call me at 312-555-0199', assistant: 'ok' } });
     const events = await run('How do I pair?', deps);

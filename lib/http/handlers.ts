@@ -35,6 +35,15 @@ export interface ApiDeps {
 
 const json = (status: number, body: unknown) => Response.json(body, { status });
 
+/** The server-only client is for bookkeeping; a missing key must not stop a patient getting an answer. */
+function optionalService(deps: ApiDeps): SupabaseClient | null {
+  try {
+    return deps.serviceClient();
+  } catch {
+    return null;
+  }
+}
+
 async function guarded(fn: () => Promise<Response>): Promise<Response> {
   try {
     return await fn();
@@ -66,7 +75,7 @@ export function postChat(req: Request, deps: ApiDeps): Promise<Response> {
     const started = new Promise<void>((resolve) => (firstEvent = resolve));
     const run = deps
       .handleMessage(
-        { db, service: deps.serviceClient(), userId: user.id, conversationId, message, account: { email: user.email, name: user.name } },
+        { db, service: optionalService(deps), userId: user.id, conversationId, message, account: { email: user.email, name: user.name } },
         (e) => {
           firstEvent();
           void writer.write(encoder.encode(encodeSse(e)));
@@ -132,7 +141,8 @@ export function deleteHistory(deps: ApiDeps): Promise<Response> {
         failed.push(sessionId);
       }
     }
-    for (const sessionId of failed) await deps.repo.recordOrphanSession(deps.serviceClient(), sessionId);
+    const service = optionalService(deps);
+    for (const sessionId of failed) if (service) await deps.repo.recordOrphanSession(service, sessionId).catch(() => {});
     await deps.repo.deleteAllHistory(db, user.id);
     return json(200, { deleted: true, sessionsPending: failed.length });
   });

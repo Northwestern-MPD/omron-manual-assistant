@@ -107,6 +107,15 @@ describe('POST /api/chat', () => {
     expect(res.status).toBe(404);
   });
 
+  it('still answers when the server-only database key is missing', async () => {
+    const d = deps();
+    (d as unknown as { serviceClient: () => never }).serviceClient = () => {
+      throw new Error('Missing environment variable SUPABASE_SERVICE_ROLE_KEY');
+    };
+    const res = await postChat(chatReq({ message: 'How do I pair?' }), d);
+    expect(res.status).toBe(200);
+  });
+
   it('passes the signed-in patient through to the pipeline', async () => {
     const d = deps();
     await (await postChat(chatReq({ message: 'How do I pair?', conversationId: 'c1' }), d)).text();
@@ -162,5 +171,15 @@ describe('history routes', () => {
     expect(d.repo.deleteAllHistory).toHaveBeenCalled();
     expect(d.repo.recordOrphanSession).toHaveBeenCalledWith(service, 's2');
     expect(await res.json()).toEqual({ deleted: true, sessionsPending: 1 });
+  });
+
+  it('still deletes history if the retry list cannot be written', async () => {
+    const d = deps({ live: [{ conversationId: 'c1', sessionId: 's1' }], deleteFails: ['s1'] });
+    (d as unknown as { serviceClient: () => never }).serviceClient = () => {
+      throw new Error('Missing environment variable SUPABASE_SERVICE_ROLE_KEY');
+    };
+    const res = await deleteHistory(d);
+    expect(res.status).toBe(200);
+    expect(d.repo.deleteAllHistory).toHaveBeenCalled();
   });
 });

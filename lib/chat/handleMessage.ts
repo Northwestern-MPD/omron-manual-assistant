@@ -52,7 +52,7 @@ export interface HandleDeps {
 
 export interface HandleInput {
   db: SupabaseClient;
-  service: SupabaseClient;
+  service: SupabaseClient | null;
   userId: string;
   conversationId?: string;
   message: string;
@@ -158,10 +158,15 @@ export async function handleMessage(
 
       // Fail closed: save only what the Redactor cleaned and the scrub can't fault.
       const red = turn.redaction;
+      // Counting a failure is bookkeeping; it must never turn a good answer into an error.
+      const countFailure = async (stage: 'redactor_missing' | 'scrub_reject') => {
+        if (!service) return;
+        await repo.recordRedactionFailure(service, stage).catch(() => {});
+      };
       if (!red) {
-        await repo.recordRedactionFailure(service, 'redactor_missing');
+        await countFailure('redactor_missing');
       } else if (scrubIdentifiers(red.user) !== red.user || scrubIdentifiers(red.assistant) !== red.assistant) {
-        await repo.recordRedactionFailure(service, 'scrub_reject');
+        await countFailure('scrub_reject');
       } else {
         await repo.saveTurn(db, conversation.id, { user: red.user, assistant: red.assistant, level: log.level });
         if (conversation.isNew) await repo.setTitle(db, conversation.id, titleFrom(red.user));
