@@ -1,0 +1,454 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-11T22:20:08.761278+00:00",
+  "title": "Design System: Ask My Scale",
+  "extensions": {
+    "colorMeta": {
+      "ground": {
+        "role": "neutral",
+        "displayName": "Sage Ground",
+        "canonical": "oklch(96.7% 0.005 145.5)",
+        "tonalRamp": [
+          "#0a0b0a",
+          "#252725",
+          "#434643",
+          "#646764",
+          "#878a87",
+          "#acafac",
+          "#cfd2cf",
+          "#edefed"
+        ]
+      },
+      "sheet": {
+        "role": "neutral",
+        "displayName": "Sheet",
+        "canonical": "oklch(100.0% 0.000 89.9)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#262626",
+          "#454545",
+          "#666666",
+          "#898989",
+          "#aeaeae",
+          "#d1d1d1",
+          "#eeeeee"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "oklch(23.1% 0.018 165.1)",
+        "tonalRamp": [
+          "#080c0a",
+          "#1e2924",
+          "#3e4843",
+          "#5f6964",
+          "#838b87",
+          "#a9b0ac",
+          "#cdd2d0",
+          "#ecefee"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Ink Soft",
+        "canonical": "oklch(39.4% 0.022 165.3)",
+        "tonalRamp": [
+          "#080c0a",
+          "#1d2a24",
+          "#3a4942",
+          "#5c6a63",
+          "#808d87",
+          "#a6b1ac",
+          "#cad4cf",
+          "#ebefee"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "oklch(88.6% 0.013 157.0)",
+        "tonalRamp": [
+          "#0a0b0b",
+          "#242725",
+          "#424644",
+          "#636764",
+          "#858b87",
+          "#a9b0ab",
+          "#cbd3ce",
+          "#ebf0ed"
+        ]
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Rule",
+        "canonical": "oklch(76.8% 0.021 159.6)",
+        "tonalRamp": [
+          "#0a0c0a",
+          "#222825",
+          "#3f4743",
+          "#5f6963",
+          "#808d85",
+          "#a4b2a9",
+          "#c7d5cd",
+          "#eaf0ec"
+        ]
+      },
+      "shell": {
+        "role": "primary",
+        "displayName": "Evergreen Shell",
+        "canonical": "oklch(32.7% 0.053 163.8)",
+        "tonalRamp": [
+          "#030e09",
+          "#082e20",
+          "#2a4e3e",
+          "#4f6e5f",
+          "#759183",
+          "#9db4a9",
+          "#c3d6cd",
+          "#e8f1ec"
+        ]
+      },
+      "shell-2": {
+        "role": "primary",
+        "displayName": "Evergreen Lifted",
+        "canonical": "oklch(40.4% 0.066 163.7)",
+        "tonalRamp": [
+          "#030e08",
+          "#012f1f",
+          "#1e503b",
+          "#45715d",
+          "#6d9381",
+          "#96b7a6",
+          "#bdd9cb",
+          "#e6f2ec"
+        ]
+      },
+      "shell-ink": {
+        "role": "primary",
+        "displayName": "Shell Paper",
+        "canonical": "oklch(96.7% 0.005 145.5)",
+        "tonalRamp": [
+          "#0a0b0a",
+          "#252725",
+          "#434643",
+          "#646764",
+          "#878a87",
+          "#acafac",
+          "#cfd2cf",
+          "#edefed"
+        ]
+      },
+      "shell-ink-2": {
+        "role": "primary",
+        "displayName": "Shell Mist",
+        "canonical": "oklch(87.5% 0.024 161.7)",
+        "tonalRamp": [
+          "#090c0a",
+          "#232825",
+          "#404743",
+          "#5f6963",
+          "#808d86",
+          "#a3b2aa",
+          "#c4d6cc",
+          "#e8f1ec"
+        ]
+      },
+      "zone-green": {
+        "role": "zone",
+        "displayName": "Carry-On Green",
+        "canonical": "oklch(49.4% 0.107 156.0)",
+        "tonalRamp": [
+          "#000f05",
+          "#003114",
+          "#00542e",
+          "#25784c",
+          "#579a72",
+          "#84bd99",
+          "#aedfbf",
+          "#e0f5e6"
+        ]
+      },
+      "zone-green-tint": {
+        "role": "zone",
+        "displayName": "Green Wash",
+        "canonical": "oklch(94.4% 0.021 156.8)",
+        "tonalRamp": [
+          "#0a0c0a",
+          "#232825",
+          "#414743",
+          "#616863",
+          "#838c86",
+          "#a6b1aa",
+          "#c7d5cc",
+          "#e9f1ec"
+        ]
+      },
+      "zone-yellow": {
+        "role": "zone",
+        "displayName": "Call-Your-Doctor Yellow",
+        "canonical": "oklch(75.0% 0.150 85.1)",
+        "tonalRamp": [
+          "#110a00",
+          "#372200",
+          "#5c3f00",
+          "#845f00",
+          "#ad8100",
+          "#d9a514",
+          "#f9ca61",
+          "#ffecc1"
+        ]
+      },
+      "zone-yellow-ink": {
+        "role": "zone",
+        "displayName": "Yellow Ink",
+        "canonical": "oklch(39.9% 0.082 84.4)",
+        "tonalRamp": [
+          "#110a00",
+          "#362200",
+          "#594100",
+          "#7a6332",
+          "#9b865d",
+          "#beac88",
+          "#dfcfb1",
+          "#f4eee1"
+        ]
+      },
+      "zone-yellow-tint": {
+        "role": "zone",
+        "displayName": "Yellow Wash",
+        "canonical": "oklch(96.4% 0.049 91.8)",
+        "tonalRamp": [
+          "#0d0b07",
+          "#2a261c",
+          "#494539",
+          "#6b6655",
+          "#908973",
+          "#b7ae93",
+          "#dbd1b1",
+          "#f4eedd"
+        ]
+      },
+      "zone-red": {
+        "role": "zone",
+        "displayName": "Call-911 Red",
+        "canonical": "oklch(50.1% 0.178 28.7)",
+        "tonalRamp": [
+          "#1e0101",
+          "#580000",
+          "#860203",
+          "#b52b22",
+          "#d75e50",
+          "#f78b7c",
+          "#ffb4a6",
+          "#ffe3dc"
+        ]
+      },
+      "zone-red-tint": {
+        "role": "zone",
+        "displayName": "Red Wash",
+        "canonical": "oklch(94.1% 0.023 24.1)",
+        "tonalRamp": [
+          "#0d0a0a",
+          "#2b2524",
+          "#4a4342",
+          "#6e6362",
+          "#938684",
+          "#baaaa8",
+          "#dfccca",
+          "#f6eceb"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "title": {
+        "displayName": "Title",
+        "purpose": "One page heading per screen."
+      },
+      "alarm": {
+        "displayName": "Alarm",
+        "purpose": "The fixed emergency line in the red-zone card."
+      },
+      "notice": {
+        "displayName": "Notice",
+        "purpose": "The fixed contact-your-doctor line and the Call 911 button label."
+      },
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "Ask My Scale in the top bar only."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "All reading text; bold for emphasis and manual warnings."
+      },
+      "zone-label": {
+        "displayName": "Zone Label",
+        "purpose": "Zone header label and detail."
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "Helper text, citations, dates, saved-to-history lines."
+      },
+      "fine-print": {
+        "displayName": "Fine Print",
+        "purpose": "Safety strip and shell subtitle; the floor size."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The only easing; used by both animations."
+      },
+      {
+        "name": "answer-in",
+        "value": "420ms; opacity 0 to 1, translateY(8px) to 0, blur(2px) to none",
+        "purpose": "Answer and emergency cards entering."
+      },
+      {
+        "name": "step-breathe",
+        "value": "1.6s infinite; scale 0.7 to 1, opacity 0.55 to 1",
+        "purpose": "The active-step dot in the progress checklist."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "prefers-reduced-motion: no-preference",
+        "purpose": "All animation is gated behind this query."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      }
+    ],
+    "layout": {
+      "container": "42rem",
+      "gutter": "20px"
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main action on any screen: Ask, I understand, Email me a sign-in link, Try again.",
+      "html": "<button class=\"ds-btn-primary\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m5 12 7-7 7 7\"/><path d=\"M12 19V5\"/></svg>Ask</button>",
+      "css": ".ds-btn-primary{font-family:\"Atkinson Hyperlegible\",ui-sans-serif,system-ui,sans-serif;display:inline-flex;align-items:center;gap:8px;min-height:56px;padding:0 20px;border:none;border-radius:12px;background:#163d2d;color:#f2f5f2;font-size:1.1875rem;font-weight:700;cursor:pointer;transition:background .15s}.ds-btn-primary:hover{background:#21543f}.ds-btn-primary:focus-visible{outline:3px solid #21543f;outline-offset:3px}.ds-btn-primary:active{background:#21543f}.ds-btn-primary:disabled{opacity:.5;cursor:default}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Quiet alternative: Sign out, Keep my history.",
+      "html": "<button class=\"ds-btn-secondary\">Keep my history</button>",
+      "css": ".ds-btn-secondary{font-family:\"Atkinson Hyperlegible\",ui-sans-serif,system-ui,sans-serif;min-height:48px;padding:0 16px;border:2px solid #a9b8af;border-radius:12px;background:#fff;color:#15201b;font-size:1.1875rem;font-weight:700;cursor:pointer}.ds-btn-secondary:hover{border-color:#3b4a43}.ds-btn-secondary:focus-visible{outline:3px solid #21543f;outline-offset:3px}.ds-btn-secondary:active{background:#f2f5f2}"
+    },
+    {
+      "name": "Call 911 Button",
+      "kind": "button",
+      "refersTo": "call-911",
+      "description": "Only inside the red-zone card.",
+      "html": "<a class=\"ds-call911\" href=\"tel:911\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z\"/></svg>Call 911</a>",
+      "css": ".ds-call911{font-family:\"Atkinson Hyperlegible\",ui-sans-serif,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:12px;min-height:56px;padding:0 20px;border-radius:12px;background:#b3261e;color:#fff;font-size:1.25rem;font-weight:700;text-decoration:none}.ds-call911:hover{filter:brightness(1.1)}.ds-call911:focus-visible{outline:3px solid #21543f;outline-offset:3px}.ds-call911:active{filter:brightness(.95)}"
+    },
+    {
+      "name": "Top Bar",
+      "kind": "nav",
+      "refersTo": "top-bar",
+      "description": "Evergreen sticky bar with wordmark and bar links.",
+      "html": "<header class=\"ds-bar\"><a class=\"ds-bar-brand\" href=\"#\"><span class=\"ds-bar-mark\">Ask My Scale</span><span class=\"ds-bar-sub\">for the Omron BCM-500</span></a><a class=\"ds-bar-link\" href=\"#\">History</a></header>",
+      "css": ".ds-bar{font-family:\"Atkinson Hyperlegible\",ui-sans-serif,system-ui,sans-serif;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 20px;background:#163d2d;color:#f2f5f2}.ds-bar-brand{display:flex;flex-direction:column;line-height:1.25;color:inherit;text-decoration:none}.ds-bar-mark{font-size:1.3125rem;font-weight:700;letter-spacing:-.01em}.ds-bar-sub{font-size:.875rem;color:#c9dbd1}.ds-bar-link{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;border-radius:8px;color:#f2f5f2;font-size:1rem;font-weight:700;text-decoration:none}.ds-bar-link:hover{background:#21543f}.ds-bar-link:focus-visible{outline:3px solid #c9dbd1;outline-offset:3px}.ds-bar-link:active{background:#21543f}"
+    },
+    {
+      "name": "Example Row",
+      "kind": "chip",
+      "refersTo": "example-row",
+      "description": "Full-width tappable example or follow-up question.",
+      "html": "<button class=\"ds-row\"><span>How do I pair the scale with my phone?</span><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#3b4a43\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m9 18 6-6-6-6\"/></svg></button>",
+      "css": ".ds-row{font-family:\"Atkinson Hyperlegible\",ui-sans-serif,system-ui,sans-serif;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:56px;padding:12px 16px;border:1px solid #d3dcd6;border-radius:12px;background:#fff;color:#15201b;font-size:1.1875rem;text-align:left;cursor:pointer}.ds-row:hover{border-color:#21543f}.ds-row:focus-visible{outline:3px solid #21543f;outline-offset:3px}.ds-row:active{background:#f2f5f2}"
+    },
+    {
+      "name": "Question Input",
+      "kind": "input",
+      "refersTo": "question-input",
+      "description": "The composer textarea pinned at thumb reach.",
+      "html": "<textarea class=\"ds-input\" rows=\"1\" placeholder=\"Ask about your scale\"></textarea>",
+      "css": ".ds-input{font-family:\"Atkinson Hyperlegible\",ui-sans-serif,system-ui,sans-serif;box-sizing:border-box;width:100%;min-height:56px;padding:12px 16px;border:2px solid #a9b8af;border-radius:12px;background:#fff;color:#15201b;font-size:1.1875rem;resize:none;caret-color:#21543f}.ds-input::placeholder{color:#3b4a43}.ds-input:hover{border-color:#3b4a43}.ds-input:focus-visible,.ds-input:focus{border-color:#21543f;outline:none}.ds-input:disabled{background:#f2f5f2}"
+    },
+    {
+      "name": "Answer Card",
+      "kind": "card",
+      "refersTo": "answer-card",
+      "description": "Signature: one answer, headed by its zone, with manual warning and citation.",
+      "html": "<article class=\"ds-answer\"><div class=\"ds-zone\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m9 12 2 2 4-4\"/></svg><p><b>From your manual</b> · Safety checked</p></div><div class=\"ds-answer-body\"><p>Here is how to pair the scale with your phone:</p><div class=\"ds-warn\"><p class=\"ds-warn-h\">Manual warning</p><p>DO NOT use the scale on a wet floor.</p></div><p class=\"ds-cite\">From your manual: <b>Pairing</b></p></div></article>",
+      "css": ".ds-answer{font-family:\"Atkinson Hyperlegible\",ui-sans-serif,system-ui,sans-serif;overflow:hidden;border:2px solid #1d7347;border-radius:16px;background:#fff;color:#15201b;font-size:1.1875rem;line-height:1.6}.ds-zone{display:flex;align-items:center;gap:10px;padding:12px 20px;background:#e2f1e7;color:#1d7347;font-size:1.0625rem}.ds-zone p{margin:0}.ds-answer-body{padding:20px;display:grid;gap:20px}.ds-answer-body p{margin:0}.ds-warn{border:2px solid #15201b;border-radius:12px;padding:12px 16px;font-weight:700}.ds-warn-h{margin-bottom:6px}.ds-cite{border-top:1px solid #d3dcd6;padding-top:16px;font-size:1rem;color:#3b4a43}.ds-cite b{color:#15201b}.ds-answer:focus-visible{outline:3px solid #21543f;outline-offset:3px}"
+    },
+    {
+      "name": "Progress Checklist",
+      "kind": "custom",
+      "refersTo": "progress-checklist",
+      "description": "Signature: the wait as checkbox rows; done stays checked, one row is now.",
+      "html": "<div class=\"ds-progress\"><ul><li class=\"done\"><span class=\"ds-box\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg></span>Checking your question</li><li class=\"now\"><span class=\"ds-box\"><span class=\"ds-dot\"></span></span>Reading your manual</li><li><span class=\"ds-box\"></span>Writing your answer</li></ul><p>This can take a minute or so while we double-check safety.</p></div>",
+      "css": ".ds-progress{font-family:\"Atkinson Hyperlegible\",ui-sans-serif,system-ui,sans-serif;border:1px solid #d3dcd6;border-radius:16px;background:#fff;padding:16px 20px;font-size:1.1875rem;color:#3b4a43}.ds-progress ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}.ds-progress li{display:flex;align-items:center;gap:12px}.ds-progress li.done,.ds-progress li.now{color:#15201b}.ds-progress li.now{font-weight:700}.ds-box{display:flex;align-items:center;justify-content:center;width:28px;height:28px;box-sizing:border-box;border:2px solid #a9b8af;border-radius:6px}.done .ds-box{border-color:#163d2d;background:#163d2d;color:#f2f5f2}.now .ds-box{border-color:#163d2d}.ds-dot{width:10px;height:10px;border-radius:50%;background:#163d2d}@media (prefers-reduced-motion:no-preference){.ds-dot{animation:ds-breathe 1.6s cubic-bezier(.16,1,.3,1) infinite}}@keyframes ds-breathe{0%,100%{transform:scale(.7);opacity:.55}50%{transform:scale(1);opacity:1}}.ds-progress p{margin:16px 0 0;font-size:1rem}.ds-progress:hover{border-color:#d3dcd6}.ds-progress:focus-visible{outline:3px solid #21543f;outline-offset:3px}.ds-progress:active{border-color:#d3dcd6}"
+    },
+    {
+      "name": "User Question",
+      "kind": "custom",
+      "refersTo": "user-question",
+      "description": "The patient's own question, right-aligned on the shell colour.",
+      "html": "<p class=\"ds-ask\">How do I pair the scale with my phone?</p>",
+      "css": ".ds-ask{font-family:\"Atkinson Hyperlegible\",ui-sans-serif,system-ui,sans-serif;margin:0 0 0 auto;width:fit-content;max-width:85%;padding:12px 16px;border-radius:16px 16px 6px 16px;background:#163d2d;color:#f2f5f2;font-size:1.1875rem;line-height:1.6}.ds-ask:hover{background:#163d2d}.ds-ask:focus-visible{outline:3px solid #21543f;outline-offset:3px}.ds-ask:active{background:#163d2d}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Zone Sheet",
+    "overview": "Ask My Scale speaks the language of the printed zone sheet a heart-failure clinic hands a patient: green means carry on, yellow means call your doctor, red means call 911. Everything else on screen is a calm sheet of paper (cool off-white ground, white sheets, near-black ink) held inside a deep evergreen shell bar. The zone colours are the only loud thing in the system, so when one appears it means something about the patient's situation and nothing else.\n\nThe surface is built for a person standing barefoot next to the scale with a phone in one hand, possibly anxious. Type is large (19px body, Atkinson Hyperlegible throughout), targets are tall (44px floor, 56px for primary actions), and the wait is shown as checkbox rows on the sheet so the patient can see each step finish. The answer owns the screen: one card per answer, headed by its zone, with manual cautions boxed in ink and the chapter cited at the foot.\n\nIt rejects the default health-chat look (blue bubbles on white), the alarm-red dashboard, and anything that could pass for an official Omron product.",
+    "keyCharacteristics": [
+      "Calm sheet-paper ground, evergreen shell, ink text; colour reserved for state.",
+      "State is always shape + word + colour, never colour alone.",
+      "One typeface, Atkinson Hyperlegible, at 400 and 700 only.",
+      "Flat: borders and tinted bands, no shadows.",
+      "Checklist wait: finished steps stay checked, one row marks \"now\"."
+    ],
+    "rules": [
+      {
+        "name": "The Zone Means Situation Rule",
+        "body": "Green, yellow and red mark where the patient is (manual answer, call your doctor, call 911) and nothing else; every zone appearance carries its icon (circle-check, triangle, octagon) and its words. The first build also borrows Call-911 Red for the delete-history button and dialog, inline error text and the over-limit helper, and Carry-On Green for the \"history deleted\" and \"check your email\" confirmations; these are recorded as present, not as precedent.",
+        "section": "colors"
+      },
+      {
+        "name": "The Yellow Never Speaks Rule",
+        "body": "Call-Your-Doctor Yellow is a border and nothing more; text on a yellow wash is always Yellow Ink.",
+        "section": "colors"
+      },
+      {
+        "name": "The One \"Now\" Rule",
+        "body": "Evergreen Shell marks the single active step in the wait; finished steps fill with it and stay checked, pending steps stay in Rule.",
+        "section": "colors"
+      },
+      {
+        "name": "The Paper, Not Glass Rule",
+        "body": "Separate with borders and tint, never with shadow; a sheet sits on the ground, it does not float.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** pair every zone colour with its icon and words: circle-check \"From your manual\", triangle \"Yellow zone\", octagon \"Red zone\".",
+      "**Do** set body text at 1.1875rem / 1.6 and keep every tap target at least 44px (56px for primary actions and the composer).",
+      "**Do** box manual cautions in the Manual warning style (2px Ink border, alert icon, bold), separate from zone colour.",
+      "**Do** keep the safety strip (\"Emergency? Call 911 · Not medical advice · Not affiliated with Omron\") on every screen, directly under the composer on chat.",
+      "**Do** separate surfaces with Hairline (#d3dcd6) borders and tint, not shadow.",
+      "**Do** gate all motion behind prefers-reduced-motion: no-preference."
+    ],
+    "donts": [
+      "**Don't** use green, yellow or red for decoration, branding or emphasis; a new surface reaches for Evergreen or Ink first.",
+      "**Don't** set text in Call-Your-Doctor Yellow (#d9a514); use Yellow Ink (#5c4300).",
+      "**Don't** introduce blue chat bubbles, gradients, shadows, or any Omron logo or brand look.",
+      "**Don't** add a second typeface or weights other than 400 and 700.",
+      "**Don't** go below 0.875rem for any text.",
+      "**Don't** rewrite the fixed safety copy; it lives only in lib/safety/levels.ts."
+    ]
+  }
+}
