@@ -64,6 +64,8 @@ The bot is warm and clear. It:
 **Covered by the manual** (pairing, error codes, user setup, how to stand on the scale, batteries, cleaning)
 The bot answers only from the manual, includes every related safety warning even if nobody asked, and names the part of the manual it used.
 
+**Questions about a reading.** The manual includes charts that label body fat by age and sex as Low, Normal, High or Very High, which the scale shows as −, 0, + and ++. The bot can explain what those symbols mean and that the manual's charts sit behind them. It never places a patient's own number in a category or says whether a reading is good or bad, and it never asks for their age or sex. For what a reading means for them, it points them to their doctor.
+
 The bot never tries to judge how serious a symptom is beyond these simple keyword checks. If the manual doesn't cover a device question, the bot doesn't guess.
 
 ## The options I considered
@@ -193,6 +195,7 @@ The screens are sign-in, the privacy notice, the chat, the history list, and a c
 | The emergency message is fixed text | It must never vary or fail |
 | The Manual Guide can only read the manual | Answers come only from the manual |
 | Sonnet for the main agent, Haiku for the helpers | Capability where it matters, speed and cost elsewhere |
+| Explain the −/0/+/++ symbols, but never place a patient's own reading in a category | Helpful about the device without interpreting results or collecting age and sex |
 
 ## Left to decide during the build
 

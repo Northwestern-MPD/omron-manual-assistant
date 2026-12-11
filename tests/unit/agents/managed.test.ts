@@ -67,6 +67,23 @@ describe('startSession', () => {
       expect.objectContaining({ agent: 'agent_guide', environment_id: 'env_1' }),
     );
   });
+
+  it('mounts every manual file into the session under /manual/', async () => {
+    const { client } = fakeClient([]);
+    setClientForTests(client);
+    await startSession([
+      { file_id: 'file_a', filename: '00-introduction-and-safety.md' },
+      { file_id: 'file_b', filename: '15-troubleshooting.md' },
+    ]);
+    expect(client.beta.sessions.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        resources: [
+          { type: 'file', file_id: 'file_a', mount_path: '/manual/00-introduction-and-safety.md' },
+          { type: 'file', file_id: 'file_b', mount_path: '/manual/15-troubleshooting.md' },
+        ],
+      }),
+    );
+  });
 });
 
 describe('streamTurn', () => {

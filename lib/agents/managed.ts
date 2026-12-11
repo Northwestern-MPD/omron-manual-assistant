@@ -5,6 +5,8 @@
  * read those reports from the same event stream.
  */
 import Anthropic from '@anthropic-ai/sdk';
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
 import { z } from 'zod';
 import { TRIAGE_LEVELS, type RedactionResult, type TriageLevel, type TriageResult } from '@/lib/safety/levels';
 import { AGENT_NAMES } from './names';
@@ -28,7 +30,7 @@ export interface TurnResult {
 interface ManagedClient {
   beta: {
     sessions: {
-      create(params: { agent: string; environment_id: string }): Promise<{ id: string }>;
+      create(params: { agent: string; environment_id: string; resources?: unknown[] }): Promise<{ id: string }>;
       delete(id: string): Promise<unknown>;
       events: {
         stream(id: string, params?: unknown, options?: { signal?: AbortSignal }): Promise<AsyncIterable<unknown>>;
@@ -84,10 +86,22 @@ function textOf(content: unknown): string {
     .join('');
 }
 
-export async function startSession(): Promise<string> {
+export interface ManualFileRef {
+  file_id: string;
+  filename: string;
+}
+
+/** Uploaded manual files, written by `npm run setup-agents` to agents/manual-files.json. */
+export function loadManualFiles(): ManualFileRef[] {
+  const file = path.join(process.cwd(), 'agents', 'manual-files.json');
+  return existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as ManualFileRef[]) : [];
+}
+
+export async function startSession(manualFiles: ManualFileRef[] = loadManualFiles()): Promise<string> {
   const session = await client().beta.sessions.create({
     agent: env('MANUAL_GUIDE_AGENT_ID'),
     environment_id: env('MANAGED_ENVIRONMENT_ID'),
+    resources: manualFiles.map((f) => ({ type: 'file', file_id: f.file_id, mount_path: `/manual/${f.filename}` })),
   });
   return session.id;
 }
