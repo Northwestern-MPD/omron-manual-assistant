@@ -159,6 +159,7 @@ The screens are sign-in, the privacy notice, the chat, the history list, and a c
 - A set of 30+ test messages checks the safety sorting. Every emergency must be caught.
 - A set of 30+ test messages full of personal details checks the cleanup. Nothing may slip through, and the manual's warnings must stay intact.
 - 10–15 real questions I asked my n8n bot are compared side by side with the new app's answers.
+- Once the screens are built, I'll run a heuristic evaluation: Nielsen's 10 usability heuristics plus accessibility, judged through a patient's eyes and walked through as real patient scenarios on a phone. Anything that could confuse, mislead or harm a patient gets fixed before launch.
 - Tests are never skipped or weakened just to make them pass.
 
 ## What I'll watch after launch
