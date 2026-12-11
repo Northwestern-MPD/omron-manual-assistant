@@ -12,7 +12,7 @@ import { TRIAGE_LEVELS, type RedactionResult, type TriageLevel, type TriageResul
 import { AGENT_NAMES } from './names';
 import { createAnthropicClient } from './client';
 
-export const TURN_TIMEOUT_MS = 90_000;
+export const TURN_TIMEOUT_MS = 110_000;
 
 export class AgentUnavailableError extends Error {
   constructor(code: string) {
@@ -65,6 +65,9 @@ const TriageSchema = z.object({
   reason: z.string(),
 });
 const RedactionSchema = z.object({ user: z.string(), assistant: z.string() });
+const HandOffSchema = z.object({ patient_message: z.string(), reply: z.string() });
+
+export type TurnStatus = 'checking' | 'reading';
 
 /** Pull the first JSON object out of a sub-agent's message (tolerates code fences). */
 function parseJson<T>(text: string, schema: z.ZodType<T>): T | null {
@@ -112,6 +115,7 @@ export async function streamTurn(
   text: string,
   onDelta: (t: string) => void,
   signal?: AbortSignal,
+  onStatus?: (s: TurnStatus) => void,
 ): Promise<TurnResult> {
   const controller = new AbortController();
   const onAbort = () => controller.abort();
@@ -134,19 +138,25 @@ export async function streamTurn(
       { signal: controller.signal },
     );
 
-    // Only the reply reaches the patient: text written after Safety Triage reports and before
-    // the exchange goes to the Redactor. Earlier text is held back (and used only if triage
-    // never reports); later text is dropped.
-    let phase: 'before_triage' | 'answering' | 'after_reply' = 'before_triage';
-    let held: string[] = [];
+    // The patient sees exactly the reply the Manual Guide hands to the Redactor to be saved,
+    // whatever order the agent writes things in; its narration never reaches them. If there is
+    // no hand-off, fall back to what it wrote after the safety check (or everything, if triage
+    // never reported). Saving then fails closed, because there is no redaction.
+    let delivered = false;
+    let afterTriage: string[] = [];
+    const everything: string[] = [];
     const deliver = (t: string) => {
-      result.replyText += t;
+      if (delivered || !t) return;
+      delivered = true;
+      result.replyText = t;
       onDelta(t);
     };
+    let reading = false;
 
     for await (const raw of stream) {
       const ev = raw as {
         type?: string;
+        name?: string;
         content?: unknown;
         from_agent_name?: string | null;
         to_agent_name?: string | null;
@@ -156,21 +166,28 @@ export async function streamTurn(
         case 'agent.message': {
           const t = textOf(ev.content);
           if (!t) break;
-          if (phase === 'answering') deliver(t);
-          else if (phase === 'before_triage') held.push(t);
+          everything.push(t);
+          if (result.triage) afterTriage.push(t);
           break;
         }
+        case 'agent.tool_use':
+          if (!reading && (ev.name === 'read' || ev.name === 'grep' || ev.name === 'glob')) {
+            reading = true;
+            onStatus?.('reading');
+          }
+          break;
         case 'agent.thread_message_sent':
-          if (ev.to_agent_name === AGENT_NAMES.redactor && phase === 'answering') phase = 'after_reply';
+          if (ev.to_agent_name === AGENT_NAMES.triage) onStatus?.('checking');
+          if (ev.to_agent_name === AGENT_NAMES.redactor) {
+            const handOff = parseJson(textOf(ev.content), HandOffSchema);
+            if (handOff) deliver(handOff.reply);
+          }
           break;
         case 'agent.thread_message_received': {
           const body = textOf(ev.content);
           if (ev.from_agent_name === AGENT_NAMES.triage) {
             result.triage = parseJson(body, TriageSchema);
-            if (phase === 'before_triage') {
-              phase = 'answering';
-              held = [];
-            }
+            afterTriage = [];
           }
           if (ev.from_agent_name === AGENT_NAMES.redactor) result.redaction = parseJson(body, RedactionSchema);
           break;
@@ -179,7 +196,7 @@ export async function streamTurn(
         case 'session.status_terminated':
           throw new AgentUnavailableError(ev.error?.type ?? ev.type);
         case 'session.status_idle':
-          if (phase === 'before_triage') held.forEach(deliver);
+          if (!delivered) deliver((result.triage ? afterTriage : everything).join(''));
           return result;
       }
     }

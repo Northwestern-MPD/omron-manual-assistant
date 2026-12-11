@@ -80,6 +80,11 @@ describe('prompts', () => {
     expect(p).toMatch(/never ask .*age or sex/i);
   });
 
+  it('Manual Guide hands the exchange to the Redactor as JSON the app can read', () => {
+    expect(loadPrompt('manual-guide')).toContain('{"patient_message": "<the patient\'s message, word for word>", "reply": "<your complete reply>"}');
+    expect(loadPrompt('redactor')).toContain('"patient_message"');
+  });
+
   it('Triage prompt asks for JSON with the four levels', () => {
     const p = loadPrompt('safety-triage');
     for (const level of ['emergency', 'urgent', 'out_of_scope', 'in_manual']) expect(p).toContain(level);

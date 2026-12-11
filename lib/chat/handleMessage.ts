@@ -14,6 +14,7 @@ import { scrubIdentifiers } from '@/lib/safety/scrub';
 export type ChatEvent =
   | { type: 'meta'; conversationId: string }
   | { type: 'notice'; level: 'emergency' | 'urgent'; text: string }
+  | { type: 'status'; stage: 'checking' | 'reading' }
   | { type: 'delta'; text: string }
   | { type: 'done'; saved: boolean }
   | { type: 'error'; message: string };
@@ -141,7 +142,17 @@ export async function handleMessage(
         await repo.setSessionId(db, conversation.id, sessionId);
       }
 
-      const turn = await agent.streamTurn(sessionId, text, (t) => emit({ type: 'delta', text: t }));
+      const turn = await agent.streamTurn(
+        sessionId,
+        text,
+        (t) => {
+          // The doctor line is already on screen as a notice; don't show it twice.
+          const text = keyword === 'urgent' && t.trimStart().startsWith(URGENT_LINE) ? t.trimStart().slice(URGENT_LINE.length).trimStart() : t;
+          if (text) emit({ type: 'delta', text });
+        },
+        undefined,
+        (stage) => emit({ type: 'status', stage }),
+      );
       log.triageRan = turn.triage !== null;
       log.level = maxLevel(keyword, turn.triage?.level);
 

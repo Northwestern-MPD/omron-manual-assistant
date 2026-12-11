@@ -6,6 +6,7 @@ import {
   setClientForTests,
   startSession,
   streamTurn,
+  TURN_TIMEOUT_MS,
 } from '@/lib/agents/managed';
 
 type Ev = Record<string, unknown>;
@@ -87,12 +88,12 @@ describe('startSession', () => {
 });
 
 describe('streamTurn', () => {
-  it('sends the message, forwards reply text, and resolves on idle', async () => {
+  it('sends the message, delivers the reply once, and resolves on idle', async () => {
     const { client, sent } = fakeClient([text('Step 1. '), text('Open the cover.'), idle]);
     setClientForTests(client);
     const deltas: string[] = [];
     const res = await streamTurn('sess_1', 'How do I change batteries?', (t) => deltas.push(t));
-    expect(deltas).toEqual(['Step 1. ', 'Open the cover.']);
+    expect(deltas).toEqual(['Step 1. Open the cover.']); // one complete reply, never partial text
     expect(res.replyText).toBe('Step 1. Open the cover.');
     expect(sent[0]).toEqual({
       events: [{ type: 'user.message', content: [{ type: 'text', text: 'How do I change batteries?' }] }],
@@ -120,27 +121,51 @@ describe('streamTurn', () => {
     expect(deltas.join('')).toBe('Answer');
   });
 
-  it('hides narration written before the safety check reports back', async () => {
+  const handOff = (reply: string) => ({
+    type: 'agent.thread_message_sent',
+    to_agent_name: 'Redactor',
+    to_session_thread_id: 't',
+    content: [{ type: 'text', text: JSON.stringify({ patient_message: 'x', reply }) }],
+  });
+  const sentTo = (name: string) => ({ type: 'agent.thread_message_sent', to_agent_name: name, to_session_thread_id: 't', content: [{ type: 'text', text: 'x' }] });
+
+  it('shows the patient exactly the reply handed to the Redactor, wherever the agent wrote it', async () => {
     const { client } = fakeClient([
-      text("I'm waiting on the safety check before I answer."),
-      fromAgent('Safety Triage', '{"level":"in_manual","reason":"r"}'),
-      text('1. Open the cover.'),
+      sentTo('Safety Triage'),
+      text("I've sent your question for a safety check and am waiting."),
+      fromAgent('Safety Triage', '{"level":"out_of_scope","reason":"r"}'),
+      handOff('I understand wanting to know. Please ask your doctor.'),
+      text('I understand wanting to know. Please ask your doctor.'),
+      fromAgent('Redactor', '{"user":"u","assistant":"a"}'),
       idle,
     ]);
     setClientForTests(client);
     const deltas: string[] = [];
     const res = await streamTurn('sess_1', 'x', (t) => deltas.push(t));
-    expect(deltas.join('')).toBe('1. Open the cover.');
-    expect(res.replyText).toBe('1. Open the cover.');
+    expect(deltas).toEqual(['I understand wanting to know. Please ask your doctor.']);
+    expect(res.replyText).toBe('I understand wanting to know. Please ask your doctor.');
   });
 
-  it('hides anything written after the exchange is handed to the Redactor', async () => {
+  it('never shows narration written after the reply', async () => {
     const { client } = fakeClient([
       fromAgent('Safety Triage', '{"level":"in_manual","reason":"r"}'),
       text('1. Open the cover.'),
-      { type: 'agent.thread_message_sent', to_agent_name: 'Redactor', to_session_thread_id: 't', content: [{ type: 'text', text: '{...}' }] },
+      handOff('1. Open the cover.'),
       text("I've already given you the steps above."),
       fromAgent('Redactor', '{"user":"u","assistant":"a"}'),
+      idle,
+    ]);
+    setClientForTests(client);
+    const deltas: string[] = [];
+    await streamTurn('sess_1', 'x', (t) => deltas.push(t));
+    expect(deltas.join('')).toBe('1. Open the cover.');
+  });
+
+  it('falls back to what was written after the safety check if there was no hand-off', async () => {
+    const { client } = fakeClient([
+      text("I'm waiting on the safety check."),
+      fromAgent('Safety Triage', '{"level":"in_manual","reason":"r"}'),
+      text('1. Open the cover.'),
       idle,
     ]);
     setClientForTests(client);
@@ -157,6 +182,21 @@ describe('streamTurn', () => {
     const res = await streamTurn('sess_1', 'x', (t) => deltas.push(t));
     expect(deltas.join('')).toBe('1. Open the cover.');
     expect(res.triage).toBeNull();
+  });
+
+  it('reports progress the patient can see while the answer is prepared', async () => {
+    const { client } = fakeClient([
+      sentTo('Safety Triage'),
+      fromAgent('Safety Triage', '{"level":"in_manual","reason":"r"}'),
+      { type: 'agent.tool_use', name: 'grep' },
+      { type: 'agent.tool_use', name: 'read' },
+      handOff('1. Open the cover.'),
+      idle,
+    ]);
+    setClientForTests(client);
+    const stages: string[] = [];
+    await streamTurn('sess_1', 'x', () => {}, undefined, (s) => stages.push(s));
+    expect(stages).toEqual(['checking', 'reading']);
   });
 
   it.each([
@@ -194,7 +234,11 @@ describe('streamTurn', () => {
     await expect(streamTurn('sess_1', 'x', () => {})).rejects.toBeInstanceOf(AgentUnavailableError);
   });
 
-  it('rejects with AgentUnavailableError after the 90 second timeout', async () => {
+  it('waits 110 seconds (under the 120 s function limit) before giving up', async () => {
+    expect(TURN_TIMEOUT_MS).toBe(110_000);
+  });
+
+  it('rejects with AgentUnavailableError after the timeout', async () => {
     vi.useFakeTimers();
     const { client } = fakeClient(() => ({
       [Symbol.asyncIterator]: () => ({ next: () => new Promise<IteratorResult<Ev>>(() => {}) }),
@@ -202,7 +246,7 @@ describe('streamTurn', () => {
     setClientForTests(client);
     const p = streamTurn('sess_1', 'x', () => {});
     const assertion = expect(p).rejects.toBeInstanceOf(AgentUnavailableError);
-    await vi.advanceTimersByTimeAsync(90_001);
+    await vi.advanceTimersByTimeAsync(TURN_TIMEOUT_MS + 1);
     await assertion;
   });
 });

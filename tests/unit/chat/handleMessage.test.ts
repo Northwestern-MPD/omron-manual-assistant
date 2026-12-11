@@ -34,7 +34,9 @@ function makeDeps(turn: Partial<TurnResult> | (() => Promise<TurnResult>) = {}, 
   const agent = {
     startSession: vi.fn(async () => 'sess_new'),
     deleteSession: vi.fn(async () => {}),
-    streamTurn: vi.fn(async (_s: string, _t: string, onDelta: (t: string) => void) => {
+    streamTurn: vi.fn(async (_s: string, _t: string, onDelta: (t: string) => void, _sig?: AbortSignal, onStatus?: (s: 'checking' | 'reading') => void) => {
+      onStatus?.('checking');
+      onStatus?.('reading');
       if (typeof turn === 'function') return turn();
       const result = { ...defaultTurn, ...turn };
       onDelta(result.replyText);
@@ -85,6 +87,23 @@ describe('handleMessage', () => {
     const events = await run('I feel dizzy, how do I pair?', deps);
     const firstContent = events.find((e) => e.type === 'notice' || e.type === 'delta');
     expect(firstContent).toEqual({ type: 'notice', level: 'urgent', text: URGENT_LINE });
+  });
+
+  it('shows the patient progress while the answer is prepared', async () => {
+    const { deps } = makeDeps();
+    const events = await run('How do I pair?', deps);
+    expect(events.filter((e) => e.type === 'status')).toEqual([
+      { type: 'status', stage: 'checking' },
+      { type: 'status', stage: 'reading' },
+    ]);
+  });
+
+  it('does not repeat the doctor line when the agent also opens with it', async () => {
+    const { deps } = makeDeps({ replyText: `${URGENT_LINE}\n\nHere is how to switch to guest mode.` });
+    const events = await run('I feel dizzy, how do I switch to guest mode?', deps);
+    const shown = events.map((e) => ('text' in e ? e.text : '')).join('\n');
+    expect(shown.split(URGENT_LINE)).toHaveLength(2);
+    expect(shown).toContain('Here is how to switch to guest mode.');
   });
 
   it('saves the redacted turn with the most urgent level', async () => {
