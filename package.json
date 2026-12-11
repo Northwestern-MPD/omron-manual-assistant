@@ -10,12 +10,14 @@
     "test": "vitest run tests/unit",
     "test:evals": "tsx tests/evals/run-evals.ts",
     "build-manual": "tsx scripts/build-manual.ts",
-    "setup-agents": "tsx scripts/setup-agents.ts"
+    "setup-agents": "tsx scripts/setup-agents.ts",
+    "check": "tsx scripts/check.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
+    "@vercel/oidc": "^6.0.0",
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",

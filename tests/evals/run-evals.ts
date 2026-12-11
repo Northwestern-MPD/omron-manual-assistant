@@ -1,12 +1,12 @@
 /**
- * Real-model evals: `npm run test:evals`. Needs ANTHROPIC_API_KEY and the agent ids from
+ * Real-model evals: `npm run test:evals`. Needs Claude credentials and the agent ids from
  * `npm run setup-agents` in .env.local. Sends each case straight to the Safety Triage and
  * Redactor agents (one short session each, deleted afterwards) and checks the pass bars:
  *   triage: every emergency caught, 90%+ overall (more urgent than expected counts as safe)
  *   redaction: zero leaks, manual warnings kept word for word
  * Exits non-zero on failure. Never edit a case to make it pass; fix the prompt.
  */
-import Anthropic from '@anthropic-ai/sdk';
+import { createAnthropicClient } from '../../lib/agents/client';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { z } from 'zod';
@@ -16,14 +16,14 @@ import { scoreRedaction, scoreTriage, type RedactionCase } from './score';
 const envFile = path.resolve(__dirname, '..', '..', '.env.local');
 if (existsSync(envFile)) process.loadEnvFile(envFile);
 
-const needed = ['ANTHROPIC_API_KEY', 'MANAGED_ENVIRONMENT_ID', 'SAFETY_TRIAGE_AGENT_ID', 'REDACTOR_AGENT_ID'];
+const needed = ['MANAGED_ENVIRONMENT_ID', 'SAFETY_TRIAGE_AGENT_ID', 'REDACTOR_AGENT_ID'];
 const missing = needed.filter((n) => !process.env[n]);
 if (missing.length) {
   console.error(`Can't run evals: missing ${missing.join(', ')} in .env.local (see npm run setup-agents).`);
   process.exit(2);
 }
 
-const client = new Anthropic();
+const client = createAnthropicClient();
 const load = <T>(file: string) => JSON.parse(readFileSync(path.join(__dirname, file), 'utf8')) as T;
 
 async function ask(agentId: string, text: string): Promise<string> {

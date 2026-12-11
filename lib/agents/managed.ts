@@ -10,6 +10,7 @@ import path from 'node:path';
 import { z } from 'zod';
 import { TRIAGE_LEVELS, type RedactionResult, type TriageLevel, type TriageResult } from '@/lib/safety/levels';
 import { AGENT_NAMES } from './names';
+import { createAnthropicClient } from './client';
 
 export const TURN_TIMEOUT_MS = 90_000;
 
@@ -49,7 +50,7 @@ export function setClientForTests(client: unknown): void {
 
 function client(): ManagedClient {
   if (testClient) return testClient;
-  realClient ??= new Anthropic() as unknown as ManagedClient;
+  realClient ??= createAnthropicClient() as unknown as ManagedClient;
   return realClient;
 }
 

@@ -1,11 +1,12 @@
 /**
- * One-time setup for the Claude Managed Agents team. Needs ANTHROPIC_API_KEY in .env.local.
+ * One-time setup for the Claude Managed Agents team. Needs Claude credentials in .env.local (course federation settings via `npx vercel env pull`, or an API key).
  *   1. Creates a locked-down cloud environment (no network access).
  *   2. Uploads the manual/ files and records their ids in agents/manual-files.json.
  *   3. Creates Safety Triage and Redactor, then the Manual Guide that delegates to them.
  * Prints the ids to put in .env.local and in Vercel's environment variables.
  */
-import Anthropic, { toFile } from '@anthropic-ai/sdk';
+import { toFile } from '@anthropic-ai/sdk';
+import { createAnthropicClient } from '../lib/agents/client';
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { buildManualGuideDefinition, buildSubagentDefinition } from '../lib/agents/config';
@@ -14,7 +15,7 @@ const envFile = path.resolve(__dirname, '..', '.env.local');
 if (existsSync(envFile)) process.loadEnvFile(envFile);
 
 async function main() {
-  const client = new Anthropic();
+  const client = createAnthropicClient();
   const root = path.resolve(__dirname, '..');
 
   const environment = await client.beta.environments.create({
