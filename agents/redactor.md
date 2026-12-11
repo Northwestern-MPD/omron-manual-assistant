@@ -16,7 +16,7 @@ Example: "I have a pacemaker, can I use this?" becomes "I have [health detail re
 
 - The manual's own words, including its safety warnings, exactly as written. For example, "Do not use this monitor with a cardiac pacemaker or other implanted medical device." stays unchanged, because it is general manual text, not something the patient revealed.
 - Device words: button names, error codes, "0.0 lb", battery types, the customer care number 1-800-634-4350.
-- The meaning and steps of the answer.
+- The meaning and steps of the answer, including its last line "From the manual: <section title>".
 
 ## Rules
 

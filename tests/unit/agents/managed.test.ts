@@ -120,6 +120,45 @@ describe('streamTurn', () => {
     expect(deltas.join('')).toBe('Answer');
   });
 
+  it('hides narration written before the safety check reports back', async () => {
+    const { client } = fakeClient([
+      text("I'm waiting on the safety check before I answer."),
+      fromAgent('Safety Triage', '{"level":"in_manual","reason":"r"}'),
+      text('1. Open the cover.'),
+      idle,
+    ]);
+    setClientForTests(client);
+    const deltas: string[] = [];
+    const res = await streamTurn('sess_1', 'x', (t) => deltas.push(t));
+    expect(deltas.join('')).toBe('1. Open the cover.');
+    expect(res.replyText).toBe('1. Open the cover.');
+  });
+
+  it('hides anything written after the exchange is handed to the Redactor', async () => {
+    const { client } = fakeClient([
+      fromAgent('Safety Triage', '{"level":"in_manual","reason":"r"}'),
+      text('1. Open the cover.'),
+      { type: 'agent.thread_message_sent', to_agent_name: 'Redactor', to_session_thread_id: 't', content: [{ type: 'text', text: '{...}' }] },
+      text("I've already given you the steps above."),
+      fromAgent('Redactor', '{"user":"u","assistant":"a"}'),
+      idle,
+    ]);
+    setClientForTests(client);
+    const deltas: string[] = [];
+    const res = await streamTurn('sess_1', 'x', (t) => deltas.push(t));
+    expect(deltas.join('')).toBe('1. Open the cover.');
+    expect(res.replyText).toBe('1. Open the cover.');
+  });
+
+  it('still delivers the answer if the safety check never reported', async () => {
+    const { client } = fakeClient([text('1. Open the cover.'), idle]);
+    setClientForTests(client);
+    const deltas: string[] = [];
+    const res = await streamTurn('sess_1', 'x', (t) => deltas.push(t));
+    expect(deltas.join('')).toBe('1. Open the cover.');
+    expect(res.triage).toBeNull();
+  });
+
   it.each([
     ['invalid JSON', 'not json'],
     ['unknown level', '{"level":"fine","reason":"r"}'],

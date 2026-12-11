@@ -11,7 +11,8 @@
     "test:evals": "tsx tests/evals/run-evals.ts",
     "build-manual": "tsx scripts/build-manual.ts",
     "setup-agents": "tsx scripts/setup-agents.ts",
-    "check": "tsx scripts/check.ts"
+    "check": "tsx scripts/check.ts",
+    "update-agents": "tsx scripts/update-agents.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",

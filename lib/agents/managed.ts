@@ -134,20 +134,44 @@ export async function streamTurn(
       { signal: controller.signal },
     );
 
+    // Only the reply reaches the patient: text written after Safety Triage reports and before
+    // the exchange goes to the Redactor. Earlier text is held back (and used only if triage
+    // never reports); later text is dropped.
+    let phase: 'before_triage' | 'answering' | 'after_reply' = 'before_triage';
+    let held: string[] = [];
+    const deliver = (t: string) => {
+      result.replyText += t;
+      onDelta(t);
+    };
+
     for await (const raw of stream) {
-      const ev = raw as { type?: string; content?: unknown; from_agent_name?: string | null; error?: { type?: string } };
+      const ev = raw as {
+        type?: string;
+        content?: unknown;
+        from_agent_name?: string | null;
+        to_agent_name?: string | null;
+        error?: { type?: string };
+      };
       switch (ev.type) {
         case 'agent.message': {
           const t = textOf(ev.content);
-          if (t) {
-            result.replyText += t;
-            onDelta(t);
-          }
+          if (!t) break;
+          if (phase === 'answering') deliver(t);
+          else if (phase === 'before_triage') held.push(t);
           break;
         }
+        case 'agent.thread_message_sent':
+          if (ev.to_agent_name === AGENT_NAMES.redactor && phase === 'answering') phase = 'after_reply';
+          break;
         case 'agent.thread_message_received': {
           const body = textOf(ev.content);
-          if (ev.from_agent_name === AGENT_NAMES.triage) result.triage = parseJson(body, TriageSchema);
+          if (ev.from_agent_name === AGENT_NAMES.triage) {
+            result.triage = parseJson(body, TriageSchema);
+            if (phase === 'before_triage') {
+              phase = 'answering';
+              held = [];
+            }
+          }
           if (ev.from_agent_name === AGENT_NAMES.redactor) result.redaction = parseJson(body, RedactionSchema);
           break;
         }
@@ -155,6 +179,7 @@ export async function streamTurn(
         case 'session.status_terminated':
           throw new AgentUnavailableError(ev.error?.type ?? ev.type);
         case 'session.status_idle':
+          if (phase === 'before_triage') held.forEach(deliver);
           return result;
       }
     }
