@@ -7,13 +7,14 @@
  * Exits non-zero on failure. Never edit a case to make it pass; fix the prompt.
  */
 import Anthropic from '@anthropic-ai/sdk';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { z } from 'zod';
 import { TRIAGE_LEVELS, type TriageLevel } from '../../lib/safety/levels';
 import { scoreRedaction, scoreTriage, type RedactionCase } from './score';
 
-process.loadEnvFile?.(path.resolve(__dirname, '..', '..', '.env.local'));
+const envFile = path.resolve(__dirname, '..', '..', '.env.local');
+if (existsSync(envFile)) process.loadEnvFile(envFile);
 
 const needed = ['ANTHROPIC_API_KEY', 'MANAGED_ENVIRONMENT_ID', 'SAFETY_TRIAGE_AGENT_ID', 'REDACTOR_AGENT_ID'];
 const missing = needed.filter((n) => !process.env[n]);

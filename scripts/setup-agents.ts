@@ -6,11 +6,12 @@
  * Prints the ids to put in .env.local and in Vercel's environment variables.
  */
 import Anthropic, { toFile } from '@anthropic-ai/sdk';
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { buildManualGuideDefinition, buildSubagentDefinition } from '../lib/agents/config';
 
-process.loadEnvFile?.(path.resolve(__dirname, '..', '.env.local'));
+const envFile = path.resolve(__dirname, '..', '.env.local');
+if (existsSync(envFile)) process.loadEnvFile(envFile);
 
 async function main() {
   const client = new Anthropic();
