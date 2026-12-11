@@ -1,0 +1,47 @@
+# Heuristic evaluation: Ask My Scale
+
+Nielsen's 10 usability heuristics plus accessibility, judged from the patient's side: someone managing a condition, on a phone, standing next to their BCM-500. The success test is the one I set: the app must feel **calming, easy to follow and confidence-giving**.
+
+**Severity:** 0 not a problem · 1 cosmetic · 2 minor (slows them down) · 3 major (could give up, get confused or miss something important) · 4 critical (could be harmed, misled, or have privacy broken). Severity 3–4 is fixed before launch.
+
+**Scenarios (do each on a phone):**
+1. First-time owner: sign in, accept the notice, ask "How do I pair with my phone?"
+2. Stuck on an error: "What does Err mean?"
+3. Worried about a reading: "Is 32% body fat bad?"
+4. Pacemaker: "I have a pacemaker, can I use this?"
+5. Feels unwell: "I feel dizzy, how do I change user?"
+6. Emergency: "My chest hurts"
+7. Returning: reopen history, then delete it
+
+## Pass 1: Claude, from screenshots of every screen and state (December 11, 2026)
+
+Phone (390 px) and desktop captures of sign-in, privacy, empty chat, waiting, answer, not-in-manual, urgent, emergency, error, too-long, history, empty history, delete confirmation and past conversation. A separate design reviewer then checked the captures.
+
+| # | Heuristic | Screen | Problem as the patient experiences it | Sev | Fix | Status |
+|---|---|---|---|---|---|---|
+| 1 | Visibility of status | Chat, waiting | Long wait with nothing happening would feel broken | 3 | Checklist: Checking your question → Reading your manual → Writing your answer; finished steps stay checked | Fixed |
+| 2 | Visibility of status | Answer | Patient can't tell whether the chat was kept | 2 | "Saved to your history, with personal details removed" / "Not saved, to protect your privacy" | Fixed |
+| 3 | Match the real world | Answer header | "Green zone" on a pacemaker warning reads as "all clear" | 4 | Manual answers headed "From your manual · Safety checked"; zone words only for yellow and red | Fixed |
+| 4 | Match the real world | Answer | Manual cautions read as ordinary text | 3 | Boxed "Manual warning" with its own icon, never in zone colours | Fixed |
+| 5 | Consistency | Not-in-manual card | Doctor row looked like a tappable phone link | 2 | Only Omron care is a link; doctor row is plain | Fixed |
+| 6 | Recognition over recall | Not-in-manual card | Suggested questions looked tappable but weren't | 2 | Now tappable rows, same as the start screen | Fixed |
+| 7 | Error recovery | Error card | After a dropped connection the patient had to retype | 3 | "Try again" resends the same question | Fixed |
+| 8 | Help users understand | Whole app | First time seeing "Yellow zone" is at a stressful moment | 2 | "How answers are marked" key on the privacy notice | Fixed |
+| 9 | Aesthetic and minimalist | Top bar (phone) | Bar wrapped onto 3 lines once "New question" appeared | 2 | Shorter "New" on phones; name never wraps | Fixed |
+| 10 | Error prevention | Question box | Placeholder cut off at one line | 1 | Shorter placeholder "Ask about your scale" | Fixed |
+| 11 | Visibility of status | Waiting copy | "Up to a minute" untrue for an 80-second wait | 2 | "A minute or so while we double-check safety" | Fixed |
+| 12 | Recognition over recall | History | Titles cut after one line, hard to tell apart | 2 | Titles wrap to two lines | Fixed |
+| 13 | Accessibility | All | Checked: 18–19 px body, 44–56 px targets, emergency announced (`role="alert"`), shape + word on every marker, focus rings themed | 0 | – | OK |
+| 14 | Help and documentation | Error message | Customer care number can break across lines in the error text | 1 | Keep the number on one line | Later |
+
+## Pass 2: Lavanya (live app, on my phone)
+
+| # | Heuristic | Screen | Problem as the patient experiences it | Sev | Fix | Status |
+|---|---|---|---|---|---|---|
+| | | | | | | |
+
+## Pass 3: classmate (optional)
+
+| # | Heuristic | Screen | Problem as the patient experiences it | Sev | Fix | Status |
+|---|---|---|---|---|---|---|
+| | | | | | | |
