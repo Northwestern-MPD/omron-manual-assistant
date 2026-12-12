@@ -497,7 +497,7 @@ A usability review against Nielsen's 10 heuristics, judged through a patient's e
 
 ### Task 16: Vercel deploy and live check
 
-- [x] **Step 1:** Lavanya creates a Vercel account with GitHub and links the project `omron-manual-assistant` (done from the Vercel command line). Add every `.env.example` variable that applies in Vercel's environment variables.
+- [x] **Step 1:** Lavanya creates a Vercel account with GitHub and links the project `omron-manual-assistant` to `Northwestern-MPD/omron-manual-assistant`, so every push to `main` deploys automatically. (Early deploys went through the Vercel command line until GitHub was connected.) Add every `.env.example` variable that applies in Vercel's environment variables.
 - [x] **Step 2:** In Supabase Auth, add the Vercel URL to Site URL and Redirect URLs. Apply migration 0004 (the cleanup job) with the live URL, and store the cleanup secret in Supabase's vault.
 - [x] **Step 3:** Open the URL in a private window and repeat the Task 14 scenarios, and re-check the severity 3–4 items from the heuristic evaluation on the live app. Confirm the sweep runs: a session idle for more than 30 minutes gets its `managed_session_id` cleared.
 - [x] **Step 4:** Push the final code. Confirm on github.com that `/docs` holds the spec, this plan, the Impeccable notes, `docs/heuristic-evaluation.md` and `tests/evals/comparison.md`.
