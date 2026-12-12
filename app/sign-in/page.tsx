@@ -3,21 +3,18 @@
 import { Suspense, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Mail, MailCheck } from 'lucide-react';
-import { browserClient } from '@/lib/supabase/browser';
+import { sendSignInLink } from '@/lib/supabase/browser';
 import { SafetyStrip, TopBar } from '@/components/shell';
 
 function SignInForm() {
   const params = useSearchParams();
   const [email, setEmail] = useState('');
-  const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>(params.get('error') ? 'error' : 'idle');
+  const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error' | 'link'>(params.get('error') ? 'link' : 'idle');
 
   async function send(e: React.FormEvent) {
     e.preventDefault();
     setState('sending');
-    const { error } = await browserClient().auth.signInWithOtp({
-      email: email.trim(),
-      options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
-    });
+    const { error } = await sendSignInLink(email.trim(), `${window.location.origin}/auth/callback`);
     setState(error ? 'error' : 'sent');
   }
 
@@ -60,6 +57,11 @@ function SignInForm() {
           className="min-h-14 w-full rounded-xl border-2 border-line-strong bg-sheet px-4 focus:border-shell-2 focus:outline-none"
         />
         <p className="text-small text-ink-2">We'll email you a sign-in link. No password needed.</p>
+        {state === 'link' && (
+          <p role="alert" className="font-bold text-zone-red">
+            That sign-in link didn't work. Each link works once and expires after an hour. Please ask for a new one.
+          </p>
+        )}
         {state === 'error' && (
           <p role="alert" className="font-bold text-zone-red">
             That didn't work. Please check your email address and try again.
