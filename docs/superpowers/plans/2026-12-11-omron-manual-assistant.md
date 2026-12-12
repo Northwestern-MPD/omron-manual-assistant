@@ -66,8 +66,8 @@ app/api/
   conversations/route.ts          GET list, DELETE all (Task 9)
   conversations/[id]/route.ts     GET one (Task 9)
   internal/sweep-sessions/route.ts POST (Task 10)
-supabase/migrations/0001_app_tables.sql  (Task 5)
-supabase/migrations/0002_sweep_cron.sql  (Task 10)
+supabase/migrations/0001_app_tables.sql  (Task 5; 0002, 0003, 0005 and 0006 were added during the build)
+supabase/migrations/0004_sweep_cron.sql  (Task 10)
 tests/unit/**                     Vitest unit tests
 tests/evals/
   triage.cases.json               ≥30 cases (Task 11)
@@ -372,7 +372,7 @@ Source: `Body Composition Monitor and Scale Manual.pdf.md` (63 KB, 1,472 lines) 
 ### Task 10: Idle session sweep
 
 **Files:**
-- Create: `app/api/internal/sweep-sessions/route.ts`, `supabase/migrations/0002_sweep_cron.sql`, `tests/unit/api/sweep.test.ts`
+- Create: `app/api/internal/sweep-sessions/route.ts`, `supabase/migrations/0004_sweep_cron.sql`, `tests/unit/api/sweep.test.ts`
 
 **Interfaces:**
 - Consumes: `listIdleSessions`, `deleteSession`, `setSessionId`, `serviceClient`.
@@ -422,7 +422,7 @@ Source: `Body Composition Monitor and Scale Manual.pdf.md` (63 KB, 1,472 lines) 
 ### Task 13: Screens designed with Impeccable, wired to the real API
 
 **Files:**
-- Create: `app/(auth)/sign-in/page.tsx`, `app/privacy/page.tsx`, `app/page.tsx` (chat), `app/history/page.tsx`, `app/history/[id]/page.tsx`, `components/*`, `middleware.ts` (session refresh plus redirect to sign-in)
+- Create: `app/sign-in/page.tsx`, `app/privacy/page.tsx`, `app/page.tsx` (chat), `app/history/page.tsx`, `app/history/[id]/page.tsx`, `components/*`, `proxy.ts` (session refresh plus redirect to sign-in; Next.js 16 renamed middleware to proxy)
 
 **Interfaces:**
 - Consumes: the Task 9 routes and the `ChatEvent` stream (Task 8).
@@ -543,4 +543,5 @@ The plan above is what I agreed to before building. These are the places where t
 - If history is deleted while an Anthropic session can't be reached, the screen doesn't say that cleanup is still pending (the cleanup job finishes it).
 - A database error before the answer starts shows a plain error without the customer care number.
 - The customer care number can break across two lines in the error message.
+- Supabase's security advisor warns that the `pg_net` add-on (used by the cleanup job) sits in the public schema instead of `extensions`. It's low risk and the job works; moving it means reinstalling the add-on, so I left it for after submission.
 
