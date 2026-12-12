@@ -11,7 +11,7 @@ This app, which I named **Ask My Scale**, lets them ask a question in plain lang
 
 The people using it are patients, so their safety and privacy come before features. When the app can't help, it says so kindly and points them to someone who can.
 
-I first built this as an n8n workflow: one Claude Sonnet agent that searched the manual in Supabase. Now I'm rebuilding it as a real app with a Claude managed agent. The assignment rules out RAG (embeddings and vector search), so the agent reads the manual files directly instead.
+I first built this as an n8n workflow: one Claude Sonnet agent that searched the manual in Supabase. This version rebuilds it as a real app with a team of Claude managed agents. The assignment rules out RAG (embeddings and vector search), so the agent reads the manual files directly instead.
 
 ## Guiding principle: time to trusted value
 
@@ -207,5 +207,5 @@ The look borrows from the zone sheets heart-failure clinics give patients: yello
 ## Settled during the build
 
 - **How the manual reaches the agent:** the 23 chapter files are uploaded to Anthropic once and attached to every conversation, read-only.
-- **The emergency words:** the list is in the code, with tests, and the 34-message safety test checks it alongside the Safety Triage agent.
+- **The emergency words:** the list is in the code and covered by unit tests. It's a first line of defence only. The Safety Triage agent catches what the keywords miss, and the 34-message test checks that agent.
 - **Asking again in an old conversation:** a fresh session starts, and the cleaned-up history goes in with the first new message so the agent has the context.
