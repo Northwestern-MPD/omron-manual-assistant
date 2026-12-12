@@ -24,7 +24,7 @@
   --color-ink: #15201b;
   --color-ink-2: #3b4a43;
   --color-line: #d3dcd6;
-  --color-line-strong: #a9b8af;
+  --color-line-strong: #768a7f;
 
   --color-shell: #163d2d;
   --color-shell-2: #21543f;
@@ -77,6 +77,11 @@ body {
   outline: 3px solid var(--color-shell-2);
   outline-offset: 3px;
   border-radius: 6px;
+}
+
+/* The skip link moves focus to the page's main region; don't ring the whole page. */
+main:focus-visible {
+  outline: none;
 }
 
 textarea {

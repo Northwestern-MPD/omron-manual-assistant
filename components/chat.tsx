@@ -117,7 +117,7 @@ export function Chat({ continueId }: { continueId?: string }) {
         }
       />
 
-      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-5 pb-6 pt-8">
+      <main id="main" tabIndex={-1} className="focus:outline-none mx-auto flex w-full max-w-2xl flex-1 flex-col px-5 pb-6 pt-8">
         {empty ? (
           <section aria-labelledby="ask-heading" className="space-y-6">
             <div className="space-y-2">
@@ -135,7 +135,7 @@ export function Chat({ continueId }: { continueId?: string }) {
                       type="button"
                       disabled={!ready}
                       onClick={() => ask(ex)}
-                      className="flex min-h-14 w-full items-center justify-between gap-3 rounded-xl border border-line bg-sheet px-4 py-3 text-left hover:border-shell-2 disabled:opacity-60"
+                      className="flex min-h-14 w-full items-center justify-between gap-3 rounded-xl border border-line-strong bg-sheet px-4 py-3 text-left hover:border-shell-2 disabled:opacity-60"
                     >
                       <span>{ex}</span>
                       <ChevronRight aria-hidden className="size-5 shrink-0 text-ink-2" />

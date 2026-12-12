@@ -55,7 +55,7 @@ export function ReplyBody({ text, onAsk }: { text: string; onAsk?: (q: string) =
                     <button
                       type="button"
                       onClick={() => onAsk(q)}
-                      className="flex min-h-12 w-full items-center justify-between gap-3 rounded-xl border border-line bg-sheet px-4 py-2.5 text-left hover:border-shell-2"
+                      className="flex min-h-12 w-full items-center justify-between gap-3 rounded-xl border border-line-strong bg-sheet px-4 py-2.5 text-left hover:border-shell-2"
                     >
                       <span>{q}</span>
                       <ChevronRight aria-hidden className="size-5 shrink-0 text-ink-2" />

@@ -7,7 +7,7 @@ colors:
   ink: "#15201b"
   ink-2: "#3b4a43"
   line: "#d3dcd6"
-  line-strong: "#a9b8af"
+  line-strong: "#768a7f"
   shell: "#163d2d"
   shell-2: "#21543f"
   shell-ink: "#f2f5f2"
@@ -187,7 +187,7 @@ A quiet sage-and-evergreen paper palette with three clinic zone colours held in 
 - **Sage Ground** (#f2f5f2): page background, the neutral "Not in the manual" band, the composer bar (at 95% with a light blur).
 - **Sheet** (#ffffff): every card, row, input and list.
 - **Ink** (#15201b): body text, the Manual warning border. **Ink Soft** (#3b4a43): secondary text, chevrons, placeholders.
-- **Hairline** (#d3dcd6): card borders, list dividers. **Rule** (#a9b8af): input borders, neutral and error card borders, unchecked boxes.
+- **Hairline** (#d3dcd6): card borders, list dividers. **Rule** (#768a7f): input borders, tappable rows, secondary buttons, neutral and error card borders, unchecked boxes. Darkened from #a9b8af after an accessibility scan so every control edge has at least 3:1 contrast (WCAG 1.4.11).
 
 ### Named Rules
 **The Zone Means Situation Rule.** Green, yellow and red mark where the patient is (manual answer, call your doctor, call 911) and nothing else; every zone appearance carries its icon (circle-check, triangle, octagon) and its words. The first build also borrows Call-911 Red for the delete-history button and dialog, inline error text and the over-limit helper, and Carry-On Green for the "history deleted" and "check your email" confirmations; these are recorded as present, not as precedent.
@@ -235,7 +235,7 @@ Evergreen, sticky, quiet. Wordmark and subtitle left; one or two bar links right
 - **Call 911:** Call-911 Red, white text, Notice type, 56px, phone icon. Reserved for the emergency.
 
 ### Example Rows
-Full-width Sheet rows, 1px Hairline, 12px radius, 56px tall, question text left and a chevron right; hover borders in Evergreen Lifted. The same row (48px) offers next questions inside a "Not in the manual" answer.
+Full-width Sheet rows, 1px Rule border, 12px radius, 56px tall, question text left and a chevron right; hover borders in Evergreen Lifted. The same row (48px) offers next questions inside a "Not in the manual" answer.
 
 ### Question Composer
 Textarea and Ask button side by side, both 56px. Textarea on Sheet with a 2px Rule border that turns Evergreen Lifted on focus; disabled fills with Sage Ground. Below: a Small helper line that turns bold Call-911 Red only when the question is over the limit, then the safety strip.

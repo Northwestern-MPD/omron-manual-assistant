@@ -30,7 +30,7 @@ export default function CallbackPage() {
   return (
     <>
       <TopBar />
-      <main className="mx-auto w-full max-w-2xl flex-1 px-5 pb-8 pt-8">
+      <main id="main" tabIndex={-1} className="focus:outline-none mx-auto w-full max-w-2xl flex-1 px-5 pb-8 pt-8">
         {failed ? (
           <section role="alert" className="space-y-4 rounded-2xl border border-line bg-sheet px-5 py-6">
             <h1 className="text-title font-bold">That sign-in link didn't work</h1>

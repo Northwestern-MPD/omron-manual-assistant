@@ -50,7 +50,7 @@ export default function HistoryPage() {
   return (
     <>
       <TopBar action={<BarLink href="/" icon={<MessageCircleQuestion aria-hidden className="size-5" />}>Ask</BarLink>} />
-      <main className="mx-auto w-full max-w-2xl flex-1 space-y-6 px-5 pb-8 pt-8">
+      <main id="main" tabIndex={-1} className="focus:outline-none mx-auto w-full max-w-2xl flex-1 space-y-6 px-5 pb-8 pt-8">
         <div className="space-y-2">
           <h1 className="text-title font-bold tracking-[-0.015em]">Your past questions</h1>
           <p className="text-ink-2">Saved with personal and health details removed.</p>

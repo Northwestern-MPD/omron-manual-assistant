@@ -33,6 +33,8 @@ Phone (390 px) and desktop captures of sign-in, privacy, empty chat, waiting, an
 | 12 | Recognition over recall | History | Titles cut after one line, hard to tell apart | 2 | Titles wrap to two lines | Fixed |
 | 13 | Accessibility | All | Checked: 18–19 px body, 44–56 px targets, emergency announced (`role="alert"`), shape + word on every marker, focus rings themed | 0 | – | OK |
 | 14 | Help and documentation | Error message | Customer care number can break across lines in the error text | 1 | Keep the number on one line | Later |
+| 15 | Accessibility (WCAG 1.4.11) | Sign-in, chat, every form | Found by an AudioEye scan of the live sign-in page: the edges of the email box, question box and tappable rows were too faint (about 2:1) for someone with low vision to see where to tap | 3 | Control borders darkened to #768a7f (at least 3:1 on every background); tappable rows use it too. Tested | Fixed |
+| 16 | Accessibility (WCAG 2.4.1) | Every page | Same scan: no "Skip to main content" link, so keyboard and screen-reader users had to go through the top bar on every page | 2 | Skip link added as the first thing Tab reaches; it lands on each page's main content. Tested | Fixed |
 
 ## Pass 2: Lavanya (live app, on my phone)
 

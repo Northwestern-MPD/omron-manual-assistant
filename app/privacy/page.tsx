@@ -34,7 +34,7 @@ export default function PrivacyPage() {
   return (
     <>
       <TopBar />
-      <main className="mx-auto w-full max-w-2xl flex-1 px-5 pb-8 pt-8">
+      <main id="main" tabIndex={-1} className="focus:outline-none mx-auto w-full max-w-2xl flex-1 px-5 pb-8 pt-8">
         <section className="space-y-6" aria-labelledby="privacy-heading">
           <div className="space-y-2">
             <h1 id="privacy-heading" className="text-title font-bold tracking-[-0.015em]">
