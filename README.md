@@ -30,7 +30,7 @@ Stack: Next.js, TypeScript, React and Tailwind on Vercel; Supabase for sign-in a
 
 ## Results
 
-- 190 unit tests, all passing (`npm test`).
+- 194 unit tests, all passing (`npm test`).
 - Safety sorting against the real model: 34 of 34 correct, every emergency caught.
 - Cleanup against the real model: 32 messages full of personal details, 0 leaks, no manual warnings lost.
 - Accessibility: because this is a healthcare app, I scanned it with AudioEye against the WCAG rules used for ADA accessibility. It found 2 issues (faint control borders, no skip link), and both are fixed and tested.
