@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chatReducer, initialChat, parseSse, toBlocks } from '@/lib/chat/client';
+import { answerLevel, chatReducer, initialChat, parseSse, toBlocks } from '@/lib/chat/client';
 
 describe('parseSse', () => {
   it('reads complete events and keeps a partial one for the next chunk', () => {
@@ -114,3 +114,26 @@ describe('retry', () => {
   });
 });
 
+
+describe('answerLevel', () => {
+  const cited = 'Step on barefoot.\n\nFrom the manual: 7. Taking a Measurement';
+  const uncited = "The manual doesn't say how long it takes, so I can't answer that one. Omron customer care can help at 1-800-634-4350.";
+
+  it('keeps "From your manual" for a manual answer that cites a chapter', () => {
+    expect(answerLevel('in_manual', cited)).toBe('in_manual');
+  });
+
+  it('shows "Not in the manual" when a manual answer cites no chapter, so the header never claims a source it lacks', () => {
+    expect(answerLevel('in_manual', uncited)).toBe('out_of_scope');
+  });
+
+  it('never changes urgent, emergency or out-of-scope answers', () => {
+    expect(answerLevel('urgent', uncited)).toBe('urgent');
+    expect(answerLevel('emergency', '')).toBe('emergency');
+    expect(answerLevel('out_of_scope', cited)).toBe('out_of_scope');
+  });
+
+  it('leaves an answer that is still being written alone', () => {
+    expect(answerLevel('in_manual', '')).toBe('in_manual');
+  });
+});

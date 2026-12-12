@@ -1,7 +1,7 @@
 'use client';
 
 import { BookOpen, Check, ChevronRight, CircleAlert, Phone, RotateCcw, Stethoscope } from 'lucide-react';
-import { toBlocks, type Turn } from '@/lib/chat/client';
+import { answerLevel, toBlocks, type Turn } from '@/lib/chat/client';
 import { CUSTOMER_CARE_PHONE, URGENT_LINE } from '@/lib/safety/levels';
 import { ZONES, ZoneHeader } from './shell';
 
@@ -136,7 +136,7 @@ export function EmergencyCard({ text }: { text: string }) {
 }
 
 export function AnswerCard({ turn, onAsk }: { turn: Turn; onAsk?: (q: string) => void }) {
-  const level = turn.level ?? (turn.notice?.level === 'urgent' ? 'urgent' : 'in_manual');
+  const level = answerLevel(turn.level ?? (turn.notice?.level === 'urgent' ? 'urgent' : 'in_manual'), turn.stage === 'done' ? turn.reply : '');
   if (turn.notice?.level === 'emergency') return <EmergencyCard text={turn.notice.text} />;
   const z = ZONES[level];
   return (

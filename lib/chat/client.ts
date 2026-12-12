@@ -125,3 +125,13 @@ export function toBlocks(text: string): Block[] {
   }
   return blocks.filter((b) => !(b.kind === 'p' && !b.text));
 }
+
+/**
+ * The header a finished answer gets. A manual answer is marked "From your manual" only when
+ * it cites a chapter; if the agent found the manual doesn't cover it, the answer is shown as
+ * "Not in the manual" with the care contacts, so the header never claims a source it lacks.
+ */
+export function answerLevel(level: TriageLevel, reply: string): TriageLevel {
+  if (level !== 'in_manual' || !reply.trim()) return level;
+  return /^\s*From the manual:\s*\S/im.test(reply) ? 'in_manual' : 'out_of_scope';
+}

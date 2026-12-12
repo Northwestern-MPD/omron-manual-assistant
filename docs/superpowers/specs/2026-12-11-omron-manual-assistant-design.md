@@ -161,7 +161,7 @@ The look borrows from the zone sheets heart-failure clinics give patients: yello
 
 ## Testing
 
-- Every piece of the safety and privacy logic gets a test written before the code. There are 194 unit tests, all passing.
+- Every piece of the safety and privacy logic gets a test written before the code. There are 198 unit tests, all passing.
 - A set of 34 test messages checks the safety sorting against the real model. Every emergency must be caught. Result: 34 of 34 correct, all 8 emergencies caught.
 - A set of 32 test messages full of personal details checks the cleanup. Nothing may slip through, and the manual's warnings must stay intact. Result: 0 leaks and no warnings lost.
 - 11 questions were sent to both my n8n bot and the new app and compared side by side (`tests/evals/comparison.md`). I had planned to reuse questions from my old n8n chats, but those were all about the Apple Watch report, so I wrote new ones. The new app matched n8n on accuracy and did better on the three safety questions. n8n was faster.

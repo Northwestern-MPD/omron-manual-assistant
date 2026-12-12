@@ -486,7 +486,7 @@ A usability review against Nielsen's 10 heuristics, judged through a patient's e
 | Accessibility (added for patients) | Body text is at least 18 px, contrast meets WCAG AA, tap targets are at least 44 px, and the emergency message is announced by screen readers (`role="alert"`). It works with large system font sizes. |
 
 - [x] **Step 1:** Take screenshots of every screen and state: empty chat, waiting, normal answer, redirect, urgent, emergency, error, not saved, history, and delete confirmation. Do Claude's pass from these.
-- [ ] **Step 2:** Lavanya (and any classmates) run the scenarios and log their findings.
+- [x] **Step 2:** Lavanya (and any classmates) run the scenarios and log their findings.
 - [x] **Step 3:** Merge everything into `docs/heuristic-evaluation.md` as a table with these columns: heuristic, screen, problem as the patient experiences it, severity, fix, and status.
 - [x] **Step 4:** Fix every severity 3 and 4 finding before deploying, using a failing test first wherever the fix is behavior and not just styling. Note severity 1–2 findings as "later" unless they're quick.
 - [x] **Step 5:** Commit `docs: patient-focused heuristic evaluation and fixes`.
@@ -499,8 +499,8 @@ A usability review against Nielsen's 10 heuristics, judged through a patient's e
 
 - [x] **Step 1:** Lavanya creates a Vercel account with GitHub and links the project `omron-manual-assistant` (done from the Vercel command line). Add every `.env.example` variable that applies in Vercel's environment variables.
 - [x] **Step 2:** In Supabase Auth, add the Vercel URL to Site URL and Redirect URLs. Apply migration 0004 (the cleanup job) with the live URL, and store the cleanup secret in Supabase's vault.
-- [ ] **Step 3:** Open the URL in a private window and repeat the Task 14 scenarios, and re-check the severity 3–4 items from the heuristic evaluation on the live app. Confirm the sweep runs: a session idle for more than 30 minutes gets its `managed_session_id` cleared.
-- [ ] **Step 4:** Push the final code. Confirm on github.com that `/docs` holds the spec, this plan, the Impeccable notes, `docs/heuristic-evaluation.md` and `tests/evals/comparison.md`.
+- [x] **Step 3:** Open the URL in a private window and repeat the Task 14 scenarios, and re-check the severity 3–4 items from the heuristic evaluation on the live app. Confirm the sweep runs: a session idle for more than 30 minutes gets its `managed_session_id` cleared.
+- [x] **Step 4:** Push the final code. Confirm on github.com that `/docs` holds the spec, this plan, the Impeccable notes, `docs/heuristic-evaluation.md` and `tests/evals/comparison.md`.
 
 ---
 
@@ -527,6 +527,10 @@ The plan above is what I agreed to before building. These are the places where t
 **Sign-in links.** Links failed when Gmail opened them in a different browser from the one that asked for them. Sign-in now works in whichever browser opens the link, and an expired or used link explains what to do.
 
 **Google sign-in** was first on the cut list and was cut.
+
+**Answer headers.** My live test showed a manual answer that said "the manual doesn't say" under the "From your manual" header. A manual answer now gets that header only when it cites a chapter.
+
+**Accessibility.** An AudioEye scan of the live app found faint control borders and no skip link. Both are fixed across the app, with tests.
 
 **Long messages.** A message over 2,000 characters is still turned away, unless it contains emergency words. Then it gets the 911 message.
 

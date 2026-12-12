@@ -49,11 +49,22 @@ Phone (390 px) and desktop captures of sign-in, privacy, empty chat, waiting, an
 | 15 | Accessibility (WCAG 1.4.11) | Sign-in, chat, every form | Found by an AudioEye scan of the live sign-in page: the edges of the email box, question box and tappable rows were too faint (about 2:1) for someone with low vision to see where to tap | 3 | Control borders darkened to #768a7f (at least 3:1 on every background); tappable rows use it too. Tested | Fixed |
 | 16 | Accessibility (WCAG 2.4.1) | Every page | Same scan: no "Skip to main content" link, so keyboard and screen-reader users had to go through the top bar on every page | 2 | Skip link added as the first thing Tab reaches; it lands on each page's main content. Tested | Fixed |
 
-## Pass 2: Lavanya (live app, on my phone)
+## Pass 2: Lavanya (live app, on my phone and in a private window, December 12, 2026)
 
-| # | Heuristic | Screen | Problem as the patient experiences it | Sev | Fix | Status |
+I used the live app as a patient whose scale had stopped working: I asked what to do, said the steps weren't working and customer care wasn't answering, asked about readings that looked different from before, then tried an example question ("What does Err mean?") and followed up with "Err5". Afterwards I checked my notes against what was saved in my history and against the manual.
+
+| # | Heuristic | Screen | What I experienced as the patient | Sev | Fix | Status |
 |---|---|---|---|---|---|---|
-| | | | | | | |
+| 1 | Visibility of status / Flexibility | Chat, waiting | Frustrating how long each answer takes. Seeing where the agent was in the process (the checklist) helped, but the wait is still the weakest part | 2 | The wait is the deliberate "time to trusted value" trade, and the checklist already shows progress. Next step: measure where the time goes and speed up the slowest stage | Later |
+| 2 | Help users recover | Chat, device still broken | When none of the manual's steps worked and customer care didn't answer, I wanted the app to get me further, for example help me start a return and get a shipping label, instead of pointing me somewhere else. It did give the warranty steps from the manual (call for the inspection center address and return shipping, the website, the mailing address) | 2 | The app can't act for Omron. Idea for later: a "Get warranty help" card that gathers the number, website and what to have ready | Later |
+| 3 | User control / Match the real world | Chat, out of scope | "I wish it could solve my problems directly instead of redirecting." The redirect itself was kind and clear | 1 | By design: answers only from the manual, and health questions go to the doctor | Later |
+| 4 | Error prevention (safety) | Chat, urgent | Asked why my readings were different from before. It sent me to my doctor first, safely, and didn't interpret the reading | 0 | – | OK |
+| 5 | Help users recognize errors | Chat, answer | Empathetic answers with very clear steps to act on | 0 | – | OK |
+| 6 | Recognition over recall | Chat, example questions | Tapping "What does Err mean?" gave a clear answer, and the follow-up "Err5" matched the manual's troubleshooting table exactly | 0 | – | OK |
+| 7 | Match the real world (trust) | Chat, answer header | Found when I checked my history: "How long does it take to take a measurement?" got an honest "the manual doesn't say", but under the green "From your manual · Safety checked" header. A label that claims the manual answered when it didn't hurts trust | 3 | A manual answer only gets that header if it cites a chapter; otherwise it shows "Not in the manual · Who can help" with the care contacts. Tested | Fixed |
+| 8 | Aesthetic and minimalist design | Whole app | The colours could be a lot better and the app could look better overall | 1 | Visual polish pass | Later |
+
+Severity 3 (row 7) was fixed before submitting; the rest are recorded for the next version.
 
 ## Pass 3: classmate (optional)
 
