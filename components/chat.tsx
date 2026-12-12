@@ -4,6 +4,7 @@ import { useEffect, useReducer, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowUp, ChevronRight, History, Plus } from 'lucide-react';
 import { chatReducer, initialChat, parseSse } from '@/lib/chat/client';
+import { CUSTOMER_CARE_PHONE } from '@/lib/safety/levels';
 import { AnswerCard, ErrorCard } from './answer';
 import { Progress } from './progress';
 import { BarLink, SafetyStrip, TopBar } from './shell';
@@ -11,6 +12,7 @@ import { BarLink, SafetyStrip, TopBar } from './shell';
 const EXAMPLES = ['How do I pair the scale with my phone?', 'What does "Err" on the display mean?', 'How do I set up a new user?'];
 const MAX = 2000;
 const WRITING_AFTER_MS = 9000;
+const UNAVAILABLE_TEXT = `Sorry, I can't answer right now. Please try again in a moment. For help with your scale, you can call Omron customer care at ${CUSTOMER_CARE_PHONE}.`;
 
 export function Chat({ continueId }: { continueId?: string }) {
   const router = useRouter();
@@ -62,15 +64,21 @@ export function Chat({ continueId }: { continueId?: string }) {
       }
       const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
       let buffer = '';
+      let finished = false;
       for (;;) {
         const { value, done } = await reader.read();
         if (done) break;
         const parsed = parseSse(buffer + value);
         buffer = parsed.rest;
-        for (const event of parsed.events) dispatch({ type: 'event', event });
+        for (const event of parsed.events) {
+          if (event.type === 'done' || event.type === 'error') finished = true;
+          dispatch({ type: 'event', event });
+        }
       }
+      // The connection ended without an answer or an error: never leave the patient waiting.
+      if (!finished) dispatch({ type: 'failed', message: UNAVAILABLE_TEXT });
     } catch {
-      dispatch({ type: 'failed', message: 'Your connection dropped. Please check it and try again.' });
+      dispatch({ type: 'failed', message: `Your connection dropped. Please check it and try again. For help with your scale, you can call Omron customer care at ${CUSTOMER_CARE_PHONE}.` });
     }
   }
 
@@ -146,10 +154,17 @@ export function Chat({ continueId }: { continueId?: string }) {
                   {turn.question}
                 </p>
                 {turn.stage === 'error' ? (
+                  <>
+                  {turn.notice?.level === 'urgent' && (
+                    <p role="alert" className="rounded-xl border-2 border-zone-yellow bg-zone-yellow-tint px-4 py-3 text-[1.25rem] font-bold text-zone-yellow-ink">
+                      {turn.notice.text}
+                    </p>
+                  )}
                   <ErrorCard
                     message={turn.error ?? 'Something went wrong.'}
                     onRetry={i === state.turns.length - 1 && !state.busy ? () => retry(turn.question) : undefined}
                   />
+                  </>
                 ) : turn.notice?.level === 'emergency' || turn.stage === 'done' ? (
                   <AnswerCard turn={turn} onAsk={state.busy ? undefined : ask} />
                 ) : (

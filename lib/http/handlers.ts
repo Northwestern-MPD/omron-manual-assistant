@@ -11,6 +11,7 @@ import {
   type HandleInput,
 } from '@/lib/chat/handleMessage';
 import { encodeSse } from '@/lib/chat/sse';
+import { checkKeywords } from '@/lib/safety/emergency';
 import { HttpError, type SignedInUser } from './auth';
 
 export const MAX_MESSAGE_CHARS = 2000;
@@ -63,7 +64,10 @@ export function postChat(req: Request, deps: ApiDeps): Promise<Response> {
     const body = (await req.json().catch(() => ({}))) as { message?: unknown; conversationId?: unknown };
     const message = typeof body.message === 'string' ? body.message.trim() : '';
     if (!message) return json(400, { error: 'Please type a question.' });
-    if (message.length > MAX_MESSAGE_CHARS) return json(400, { error: 'Please keep questions under 2,000 characters.' });
+    // An emergency is never refused for being too long.
+    if (message.length > MAX_MESSAGE_CHARS && checkKeywords(message) !== 'emergency') {
+      return json(400, { error: 'Please keep questions under 2,000 characters.' });
+    }
     const conversationId = typeof body.conversationId === 'string' && body.conversationId ? body.conversationId : undefined;
 
     const encoder = new TextEncoder();

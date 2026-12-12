@@ -151,7 +151,9 @@ export async function listIdleSessions(
       .from('conversations')
       .select('id, managed_session_id')
       .not('managed_session_id', 'is', null)
-      .lt('last_active_at', cutoff),
+      .lt('last_active_at', cutoff)
+      // Never sweep a session that is answering right now.
+      .or(`locked_until.is.null,locked_until.lt.${new Date().toISOString()}`),
   ) ?? []) as { id: string; managed_session_id: string }[];
   return rows.map((r) => ({ conversationId: r.id, sessionId: r.managed_session_id }));
 }

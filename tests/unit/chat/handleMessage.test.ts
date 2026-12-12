@@ -214,4 +214,59 @@ describe('handleMessage', () => {
     expect(logged).not.toContain('pat@mail.com');
     expect(logged).not.toContain('chest');
   });
+
+  it('enforces the fixed 911 message when the safety check finds an emergency the keywords missed', async () => {
+    const { deps, repo } = makeDeps({ triage: { level: 'emergency', reason: 'breathing' }, replyText: 'Err means you moved.' });
+    const events = await run("I can't catch my breath, what does Err mean?", deps);
+    expect(events.some((e) => e.type === 'delta')).toBe(false);
+    expect(events).toContainEqual({ type: 'notice', level: 'emergency', text: EMERGENCY_MESSAGE });
+    expect(events.at(-1)).toEqual({ type: 'done', saved: true, level: 'emergency' });
+    expect(repo.saveTurn).toHaveBeenCalledWith(db, 'conv_new', { user: '[message withheld: emergency]', assistant: EMERGENCY_MESSAGE, level: 'emergency' });
+  });
+
+  it('adds the fixed doctor line when only the safety check found an urgent symptom', async () => {
+    const { deps } = makeDeps({ triage: { level: 'urgent', reason: 'r' }, replyText: 'Here is how to switch users.' });
+    const events = await run('My heart keeps fluttering, how do I switch users?', deps);
+    const firstShown = events.find((e) => e.type === 'notice' || e.type === 'delta');
+    expect(firstShown).toEqual({ type: 'notice', level: 'urgent', text: URGENT_LINE });
+  });
+
+  it('treats a blank reply as unavailable instead of showing an empty answer', async () => {
+    const { deps, repo } = makeDeps({ replyText: '   ' });
+    const events = await run('How do I pair?', deps);
+    expect(events.some((e) => e.type === 'delta')).toBe(false);
+    expect((events.find((e) => e.type === 'error') as { message: string }).message).toContain(CUSTOMER_CARE_PHONE);
+    expect(repo.saveTurn).not.toHaveBeenCalled();
+  });
+
+  it('keeps the answer on screen if saving it fails', async () => {
+    const { deps, repo } = makeDeps();
+    repo.saveTurn.mockRejectedValueOnce(new Error('db down'));
+    const events = await run('How do I pair?', deps);
+    expect(events.some((e) => e.type === 'error')).toBe(false);
+    expect(events.some((e) => e.type === 'delta')).toBe(true);
+    expect(events.at(-1)).toEqual({ type: 'done', saved: false, level: 'in_manual' });
+  });
+
+  it('still finishes the emergency message if saving it fails', async () => {
+    const { deps, repo } = makeDeps();
+    repo.saveTurn.mockRejectedValueOnce(new Error('db down'));
+    const events = await run('my chest hurts', deps);
+    expect(events.at(-1)).toEqual({ type: 'done', saved: false, level: 'emergency' });
+  });
+
+  it('drops a session that timed out so the next message starts clean', async () => {
+    const { deps, agent, repo } = makeDeps(async () => {
+      throw new AgentUnavailableError('timeout');
+    }, { existing: { managedSessionId: 's1' } });
+    await run('How do I pair?', deps, 'c1');
+    expect(agent.deleteSession).toHaveBeenCalledWith('s1');
+    expect(repo.setSessionId).toHaveBeenCalledWith(db, 'c1', null);
+  });
+
+  it('gives the agent a deadline that counts from when the request started', async () => {
+    const { deps, agent } = makeDeps();
+    await run('How do I pair?', deps);
+    expect(agent.streamTurn.mock.calls[0][3]).toBeInstanceOf(AbortSignal);
+  });
 });

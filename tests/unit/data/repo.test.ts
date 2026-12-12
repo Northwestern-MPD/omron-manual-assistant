@@ -153,5 +153,6 @@ describe('repo', () => {
     expect(await repo.listIdleSessions(client, 30)).toEqual([{ conversationId: 'c1', sessionId: 's1' }]);
     expect(opsOf(calls[0], 'not')[0]).toEqual(['managed_session_id', 'is', null]);
     expect(opsOf(calls[0], 'lt')[0][0]).toBe('last_active_at');
+    expect(opsOf(calls[0], 'or')[0][0]).toMatch(/locked_until\.is\.null/);
   });
 });

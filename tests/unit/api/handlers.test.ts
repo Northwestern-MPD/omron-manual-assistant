@@ -87,6 +87,13 @@ describe('POST /api/chat', () => {
     expect(d.handleMessage).not.toHaveBeenCalled();
   });
 
+  it('never blocks an emergency for being too long', async () => {
+    const d = deps();
+    const res = await postChat(chatReq({ message: `${'a'.repeat(2100)} my chest hurts` }), d);
+    expect(res.status).toBe(200);
+    expect(d.handleMessage).toHaveBeenCalled();
+  });
+
   it('streams the chat events as server-sent events', async () => {
     const res = await postChat(chatReq({ message: 'How do I pair?' }), deps());
     expect(res.status).toBe(200);
