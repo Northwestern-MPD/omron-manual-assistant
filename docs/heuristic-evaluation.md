@@ -13,6 +13,19 @@ Nielsen's 10 usability heuristics plus accessibility, judged from the patient's 
 6. Emergency: "My chest hurts"
 7. Returning: reopen history, then delete it
 
+## Accessibility scan: AudioEye (December 12, 2026)
+
+This is a healthcare app. The people using it are managing a condition, many are older, some have low vision, and they may be using it while they feel unwell. Under the ADA, a service like this should be usable by people with disabilities, and the usual standard for websites is WCAG 2.1 AA. So beyond my own review, I ran the live app through the free scan at [audioeye.com](https://www.audioeye.com/scan/results/?uuid=d835e50d-f447-47bc-9a7f-13719a1387a0).
+
+**Result:** "Partially compliant", with 2 issues on the sign-in page:
+
+- **Control edges too faint (WCAG 1.4.11, high risk).** The borders around the email box and other controls had about 2:1 contrast, below the 3:1 minimum. Someone with low vision might not see where to tap.
+- **No skip link (WCAG 2.4.1).** Keyboard and screen-reader users had to move through the top bar on every page before reaching the content.
+
+I fixed both in the code across the whole app, not just the scanned page, with tests for each (rows 15 and 16 below). I didn't use AudioEye's paid overlay, because fixing the code itself is more reliable than a layer added on top.
+
+**Limits:** the scan could only reach the sign-in page, because every other page needs a login. Automated scans also catch only part of what matters, so this doesn't prove ADA compliance on its own. It sits alongside my own review below and the keyboard check I did after the fixes.
+
 ## Pass 1: Claude, from screenshots of every screen and state (December 11, 2026)
 
 Phone (390 px) and desktop captures of sign-in, privacy, empty chat, waiting, answer, not-in-manual, urgent, emergency, error, too-long, history, empty history, delete confirmation and past conversation. A separate design reviewer then checked the captures.

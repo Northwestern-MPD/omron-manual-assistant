@@ -166,6 +166,7 @@ The look borrows from the zone sheets heart-failure clinics give patients: yello
 - A set of 32 test messages full of personal details checks the cleanup. Nothing may slip through, and the manual's warnings must stay intact. Result: 0 leaks and no warnings lost.
 - 11 questions were sent to both my n8n bot and the new app and compared side by side (`tests/evals/comparison.md`). I had planned to reuse questions from my old n8n chats, but those were all about the Apple Watch report, so I wrote new ones. The new app matched n8n on accuracy and did better on the three safety questions. n8n was faster.
 - After the screens were built, I ran a heuristic evaluation: Nielsen's 10 usability heuristics plus accessibility, judged through a patient's eyes and walked through as real patient scenarios on a phone (`docs/heuristic-evaluation.md`). Anything that could confuse, mislead or harm a patient was fixed before launch.
+- Because this is a healthcare app, it has to work for people with disabilities, as the ADA expects. I scanned the live app with AudioEye's free accessibility scan, which checks against WCAG. It found two issues: control borders too faint for people with low vision, and no "Skip to main content" link for keyboard users. I fixed both across the whole app, with tests (`docs/heuristic-evaluation.md`).
 - Tests are never skipped or weakened just to make them pass.
 
 ## What I'll watch after launch
