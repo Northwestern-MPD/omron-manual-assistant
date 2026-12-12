@@ -79,7 +79,7 @@ export default function PrivacyPage() {
           </p>
           {failed && (
             <p role="alert" className="font-bold text-zone-red">
-              We couldn't save that. Please try again.
+              We couldn’t save that. Please try again.
             </p>
           )}
           <button

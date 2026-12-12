@@ -23,6 +23,8 @@ export default function CallbackPage() {
       // Older same-browser links.
       browserClient().auth.exchangeCodeForSession(code).then(done);
     } else {
+      // Runs once on arrival: the link's result only exists in this browser's address bar.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setFailed(result.reason);
     }
   }, [router]);
@@ -33,7 +35,7 @@ export default function CallbackPage() {
       <main id="main" tabIndex={-1} className="focus:outline-none mx-auto w-full max-w-2xl flex-1 px-5 pb-8 pt-8">
         {failed ? (
           <section role="alert" className="space-y-4 rounded-2xl border border-line bg-sheet px-5 py-6">
-            <h1 className="text-title font-bold">That sign-in link didn't work</h1>
+            <h1 className="text-title font-bold">That sign-in link didn’t work</h1>
             <p>Each link works once and expires after an hour. Please ask for a new one.</p>
             <Link href="/sign-in" className="inline-flex min-h-12 items-center rounded-xl bg-shell px-5 font-bold text-shell-ink no-underline hover:bg-shell-2">
               Get a new sign-in link

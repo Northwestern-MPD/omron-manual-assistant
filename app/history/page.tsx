@@ -63,7 +63,7 @@ export default function HistoryPage() {
         )}
         {failed && (
           <p role="alert" className="rounded-xl border-2 border-line-strong bg-sheet px-4 py-3">
-            We couldn't load or change your history. Please try again.
+            We couldn’t load or change your history. Please try again.
           </p>
         )}
 
@@ -71,7 +71,7 @@ export default function HistoryPage() {
 
         {items?.length === 0 && !deleted && (
           <div className="space-y-4 rounded-2xl border border-line bg-sheet px-5 py-6">
-            <p>You haven't asked anything yet.</p>
+            <p>You haven’t asked anything yet.</p>
             <Link href="/" className="inline-flex min-h-12 items-center rounded-xl bg-shell px-5 font-bold text-shell-ink no-underline hover:bg-shell-2">
               Ask a question
             </Link>
@@ -126,7 +126,7 @@ export default function HistoryPage() {
           <h2 id="delete-title" className="text-[1.5rem] font-bold">
             Delete all your history?
           </h2>
-          <p>This removes every past question and answer, here and on the AI service. It can't be undone.</p>
+          <p>This removes every past question and answer, here and on the AI service. It can’t be undone.</p>
           <div className="flex flex-col gap-2 sm:flex-row-reverse">
             <button
               type="button"

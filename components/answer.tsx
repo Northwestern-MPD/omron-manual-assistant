@@ -129,7 +129,7 @@ export function EmergencyCard({ text }: { text: string }) {
           <Phone aria-hidden className="size-6" />
           Call 911
         </a>
-        <p className="text-small text-ink-2">If you're not in the US, call your local emergency number.</p>
+        <p className="text-small text-ink-2">If you’re not in the US, call your local emergency number.</p>
       </div>
     </div>
   );

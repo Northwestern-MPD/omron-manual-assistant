@@ -51,7 +51,7 @@ function Conversation() {
       <TopBar action={<BarLink href="/history" icon={<ArrowLeft aria-hidden className="size-5" />}>History</BarLink>} />
       <main id="main" tabIndex={-1} className="focus:outline-none mx-auto w-full max-w-2xl flex-1 space-y-8 px-5 pb-8 pt-8">
         <p className="text-small text-ink-2">A past conversation, saved with personal and health details removed.</p>
-        {missing && <p role="alert">We couldn't find this conversation. It may have been deleted.</p>}
+        {missing && <p role="alert">We couldn’t find this conversation. It may have been deleted.</p>}
         {turns === null && !missing && <p className="text-ink-2" role="status">Loading…</p>}
         {turns?.map((turn, i) => (
           <div key={i} className="space-y-4">

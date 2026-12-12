@@ -117,10 +117,16 @@ export function toBlocks(text: string): Block[] {
     const last = blocks.at(-1);
     const content = bullet?.[1] ?? line;
     if (source) blocks.push({ kind: 'source', text: source[1] });
-    else if (!numbered && isWarning(content)) last?.kind === 'warning' ? last.items.push(content) : blocks.push({ kind: 'warning', items: [content] });
-    else if (numbered) last?.kind === 'ol' ? last.items.push(numbered[1]) : blocks.push({ kind: 'ol', items: [numbered[1]] });
-    else if (bullet) last?.kind === 'ul' ? last.items.push(bullet[1]) : blocks.push({ kind: 'ul', items: [bullet[1]] });
-    else if (last?.kind === 'p' && last.text) last.text += ` ${line}`;
+    else if (!numbered && isWarning(content)) {
+      if (last?.kind === 'warning') last.items.push(content);
+      else blocks.push({ kind: 'warning', items: [content] });
+    } else if (numbered) {
+      if (last?.kind === 'ol') last.items.push(numbered[1]);
+      else blocks.push({ kind: 'ol', items: [numbered[1]] });
+    } else if (bullet) {
+      if (last?.kind === 'ul') last.items.push(bullet[1]);
+      else blocks.push({ kind: 'ul', items: [bullet[1]] });
+    } else if (last?.kind === 'p' && last.text) last.text += ` ${line}`;
     else blocks.push({ kind: 'p', text: line });
   }
   return blocks.filter((b) => !(b.kind === 'p' && !b.text));

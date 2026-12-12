@@ -26,7 +26,7 @@ function SignInForm() {
         <p>
           We sent a sign-in link to <strong>{email}</strong>. Open it on this phone to continue.
         </p>
-        <p className="text-small text-ink-2">It can take a minute to arrive. Check your spam folder if you don't see it.</p>
+        <p className="text-small text-ink-2">It can take a minute to arrive. Check your spam folder if you don’t see it.</p>
         <button type="button" onClick={() => setState('idle')} className="min-h-11 font-bold text-shell-2 underline">
           Use a different email
         </button>
@@ -56,15 +56,15 @@ function SignInForm() {
           onChange={(e) => setEmail(e.target.value)}
           className="min-h-14 w-full rounded-xl border-2 border-line-strong bg-sheet px-4 focus:border-shell-2 focus:outline-none"
         />
-        <p className="text-small text-ink-2">We'll email you a sign-in link. No password needed.</p>
+        <p className="text-small text-ink-2">We’ll email you a sign-in link. No password needed.</p>
         {state === 'link' && (
           <p role="alert" className="font-bold text-zone-red">
-            That sign-in link didn't work. Each link works once and expires after an hour. Please ask for a new one.
+            That sign-in link didn’t work. Each link works once and expires after an hour. Please ask for a new one.
           </p>
         )}
         {state === 'error' && (
           <p role="alert" className="font-bold text-zone-red">
-            That didn't work. Please check your email address and try again.
+            That didn’t work. Please check your email address and try again.
           </p>
         )}
         <button
