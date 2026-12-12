@@ -7,7 +7,7 @@ Course: Northwestern MPD2, Applied AI for Product Builders, Assignment 5
 
 People who own the Omron BCM-500 Body Composition Monitor and Scale often get stuck while setting it up or using it. Common sticking points are pairing it with their phone, setting up a user profile, figuring out an error code, or standing on it the right way. The manual has the answers, but it's long and hard to search when you're standing next to the scale.
 
-This app lets them ask a question in plain language and get an answer that comes only from the manual.
+This app, which I named **Ask My Scale**, lets them ask a question in plain language and get an answer that comes only from the manual. It's an independent class project and isn't affiliated with Omron.
 
 The people using it are patients, so their safety and privacy come before features. When the app can't help, it says so kindly and points them to someone who can.
 
@@ -21,7 +21,7 @@ Every message goes through a safety check, a hand-off between agents, and a priv
 
 ## What a patient can do
 
-1. Sign in with a link sent to their email, or with Google, and read a short privacy notice before asking anything.
+1. Sign in with a link sent to their email and read a short privacy notice before asking anything. (I planned Google sign-in too, but it was first on my cut list and I cut it.)
 2. Ask a setup or usage question and get an answer from the manual. The answer includes any safety warnings that apply and says which part of the manual it came from.
 3. Ask something the manual doesn't cover and get a kind, clear redirect.
 4. Mention a worrying symptom and be told to get medical help first.
@@ -92,7 +92,7 @@ The app uses the tools the course recommends: Next.js, TypeScript, React and Tai
 | **Safety Triage** (helper) | Claude Haiku 5.5 | Decides which of the four kinds the message is. |
 | **Redactor** (helper) | Claude Haiku 5.5 | Removes personal and health details before anything is saved. When unsure, it removes more rather than less. |
 
-The main agent gets the more capable model because it does the real reasoning over the manual, and Sonnet is also what my n8n version used. The two helpers do simple, narrow jobs, so they use the faster and cheaper model. If Sonnet misses safety warnings in testing, I'll switch the main agent to Opus.
+The main agent gets the more capable model because it does the real reasoning over the manual, and Sonnet is also what my n8n version used. The two helpers do simple, narrow jobs, so they use the faster and cheaper model. I said I'd switch the main agent to Opus if Sonnet missed safety warnings in testing. It didn't, so it stays on Sonnet.
 
 All three run as Claude managed agents. The Manual Guide can only hand work to these two helpers. It can only read the manual files: it has no web access and can't run commands.
 
@@ -101,23 +101,24 @@ All three run as Claude managed agents. The Manual Guide can only hand work to t
 The main agent decides when to call its helpers, but patient safety shouldn't depend on that decision alone. So the app adds its own checks:
 
 - **Before the agent sees the message,** the app looks for emergency words. If it finds any, it shows the 911 message right away, with no AI involved.
-- **After the agent answers,** the app confirms the safety check actually ran. If it didn't, the app falls back on its own keyword check and adds "Please contact your doctor right away" when needed.
+- **After the agent answers,** the app confirms the safety check actually ran. If it didn't, the app falls back on its own keyword check and adds "Please contact your doctor right away" when needed. If the safety check finds an emergency the keywords missed, the app throws away the agent's answer and shows the fixed 911 message instead.
 - **Before saving,** the app only saves what the Redactor cleaned up. If the cleanup didn't happen or failed, nothing from that message is saved.
 
 These checks and the hand-offs make each answer slower. That's the trade-off described under the guiding principle.
 
 ### The manual
 
-The manual comes from the markdown version in my `Reference-document-` GitHub repo, the same file my n8n workflow used. It's split into one file per chapter. I check the result against the real manual before the app uses it, so I know nothing is missing and nothing from the Apple Watch report slipped in.
+The manual comes from the markdown version in my `Reference-document-` GitHub repo, the same file my n8n workflow used. It's split into 23 files, one per chapter. I read them against the real manual before the app used them, to make sure nothing was missing and nothing from the Apple Watch report had slipped in. The files are uploaded to Anthropic once and attached to each conversation, where the Manual Guide can search and read them.
 
 ### What happens when a patient sends a message
 
-1. The app checks that they're signed in and have accepted the privacy notice.
+1. The app checks that they're signed in and have accepted the privacy notice. Messages over 2,000 characters are turned away kindly, unless they contain emergency words.
 2. It removes obvious identifiers such as emails, phone numbers, dates and addresses.
 3. It checks for emergency words. If it finds any, it shows the 911 message and stops.
 4. It sends the cleaned message to the Manual Guide, which checks safety, answers from the manual, and has the Redactor clean up the exchange.
-5. The answer appears on the patient's screen as it's written.
+5. While this happens, the patient sees a short checklist: "Checking your question", "Reading your manual", "Writing your answer". The answer appears in one piece once the safety check is done. I first planned to show it word by word, but that could show text before the app knew whether the message was an emergency.
 6. Only the cleaned-up version is saved. If cleanup failed, nothing is saved.
+7. If anything fails, or there's no answer within about two minutes, the patient sees a short apology with the customer care number and a "Try again" button.
 
 **What gets removed:** anything the patient revealed about themselves or someone else, such as names, contact details, dates, conditions, medications, pregnancy, devices, symptoms or readings. It's also removed when the bot's reply repeats it, so "Since you have a pacemaker…" is saved as "Since you have [health detail removed]…".
 
@@ -137,6 +138,7 @@ The patient's original words are never saved to the database or written to logs.
 - Their conversations: a cleaned-up title and when they were last active.
 - The cleaned-up messages, plus which of the four kinds each one was.
 - A count of failed cleanups, with no text.
+- A short list of Anthropic session ids still waiting to be deleted, if a deletion failed. The cleanup job retries them.
 
 Each patient can only ever see their own data; the database itself enforces this. There's nowhere to store original, uncleaned text. Deleting history removes everything, including any open session on Anthropic's side.
 
@@ -153,15 +155,17 @@ Shown before the first question, in plain words:
 
 ### Screens
 
-The screens are sign-in, the privacy notice, the chat, the history list, and a confirmation before deleting history. They're designed with Impeccable once the back end works. The design assumes a patient on a phone, standing next to the scale: large text, short answers, and an emergency message that looks clearly different from everything else.
+The screens are sign-in, the privacy notice, the chat, the history list (with a read-only view of each past conversation), and a confirmation before deleting history. I designed them with Impeccable after the back end worked. The design assumes a patient on a phone, standing next to the scale: large text, short answers, and an emergency message that looks clearly different from everything else.
+
+The look borrows from the zone sheets heart-failure clinics give patients: yellow means call your doctor, red means call 911. Answers from the manual are marked "From your manual · Safety checked" instead of "green zone", because a manual answer can still be a warning, like the one about pacemakers. Every marker uses an icon and words as well as colour. The full design system is in `DESIGN.md`.
 
 ## Testing
 
-- Every piece of the safety and privacy logic gets a test written before the code.
-- A set of 30+ test messages checks the safety sorting. Every emergency must be caught.
-- A set of 30+ test messages full of personal details checks the cleanup. Nothing may slip through, and the manual's warnings must stay intact.
-- 10–15 real questions I asked my n8n bot are compared side by side with the new app's answers.
-- Once the screens are built, I'll run a heuristic evaluation: Nielsen's 10 usability heuristics plus accessibility, judged through a patient's eyes and walked through as real patient scenarios on a phone. Anything that could confuse, mislead or harm a patient gets fixed before launch.
+- Every piece of the safety and privacy logic gets a test written before the code. There are 190 unit tests, all passing.
+- A set of 34 test messages checks the safety sorting against the real model. Every emergency must be caught. Result: 34 of 34 correct, all 8 emergencies caught.
+- A set of 32 test messages full of personal details checks the cleanup. Nothing may slip through, and the manual's warnings must stay intact. Result: 0 leaks and no warnings lost.
+- 11 questions were sent to both my n8n bot and the new app and compared side by side (`tests/evals/comparison.md`). I had planned to reuse questions from my old n8n chats, but those were all about the Apple Watch report, so I wrote new ones. The new app matched n8n on accuracy and did better on the three safety questions. n8n was faster.
+- After the screens were built, I ran a heuristic evaluation: Nielsen's 10 usability heuristics plus accessibility, judged through a patient's eyes and walked through as real patient scenarios on a phone (`docs/heuristic-evaluation.md`). Anything that could confuse, mislead or harm a patient was fixed before launch.
 - Tests are never skipped or weakened just to make them pass.
 
 ## What I'll watch after launch
@@ -176,8 +180,8 @@ The screens are sign-in, the privacy notice, the chat, the history list, and a c
 
 - Claude managed agents aren't covered by HIPAA. This is a class project, and it shouldn't be offered to real patients without a proper compliance review.
 - I'm reusing my existing Supabase project, "Class activity," because my account is at its project limit. The app doesn't touch the old manual table.
-- API keys are kept out of the code and stored only as private settings.
-- Due December 12, 2026. If time runs short, I'll cut these, in this order: Google sign-in first, then asking new questions inside old conversations, then shrinking the test sets to 20 messages each. Safety checks, cleanup and the privacy notice will not be cut.
+- There's no Anthropic API key at all. The app signs in to Claude through the course's Workload Identity Federation, using the identity Vercel gives the app. The Supabase keys and the cleanup job's secret are stored only in Vercel's private settings and Supabase's vault, never in the code.
+- Due December 12, 2026. My cut list, in order, was Google sign-in, then asking new questions inside old conversations, then shrinking the test sets to 20 messages each. Only Google sign-in was cut. Safety checks, cleanup and the privacy notice were never on the list.
 
 ## Decisions made
 
@@ -196,9 +200,12 @@ The screens are sign-in, the privacy notice, the chat, the history list, and a c
 | The Manual Guide can only read the manual | Answers come only from the manual |
 | Sonnet for the main agent, Haiku for the helpers | Capability where it matters, speed and cost elsewhere |
 | Explain the −/0/+/++ symbols, but never place a patient's own reading in a category | Helpful about the device without interpreting results or collecting age and sex |
+| Show the answer whole, after the safety check, with a progress checklist | No text appears before the app knows whether it's an emergency |
+| Sign-in links work in whichever browser opens them | Testing showed links failing when Gmail opened them in a different browser |
+| Its own name, Ask My Scale, and "Not affiliated with Omron" on every screen | It must never pass for an official Omron product |
 
-## Left to decide during the build
+## Settled during the build
 
-- How the manual files are given to the managed agent.
-- The exact list of emergency words, which I'll review.
-- How the cleaned-up history is passed into a new session.
+- **How the manual reaches the agent:** the 23 chapter files are uploaded to Anthropic once and attached to every conversation, read-only.
+- **The emergency words:** the list is in the code, with tests, and the 34-message safety test checks it alongside the Safety Triage agent.
+- **Asking again in an old conversation:** a fresh session starts, and the cleaned-up history goes in with the first new message so the agent has the context.

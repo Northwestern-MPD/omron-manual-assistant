@@ -1,6 +1,6 @@
 # Omron BCM-500 Manual Assistant Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** A signed-in patient asks questions about the Omron BCM-500 scale and gets safe answers drawn only from its manual. A Claude managed agent team answers, and only redacted history is stored.
 
@@ -97,11 +97,11 @@ export interface RedactionResult { user: string; assistant: string }
 **Interfaces:**
 - Produces: npm scripts `dev`, `build`, `test` (`vitest run tests/unit`), `test:evals` (`tsx tests/evals/run-evals.ts`), `build-manual` (`tsx scripts/build-manual.ts`), `setup-agents` (`tsx scripts/setup-agents.ts`). Path alias `@/*` → repo root.
 
-- [ ] **Step 1:** Run `npx create-next-app@latest . --ts --tailwind --eslint --app --no-src-dir --import-alias "@/*" --use-npm` in the repo. Keep `docs/` and `.gitignore` entries.
-- [ ] **Step 2:** Install dev deps `vitest`, `tsx`, `@types/node`; install `@anthropic-ai/sdk`, `@supabase/supabase-js`, `@supabase/ssr`, `zod`.
-- [ ] **Step 3:** Write `tests/unit/smoke.test.ts` asserting `1 + 1 === 2`. Run `npm test`; expected: 1 passed.
-- [ ] **Step 4:** Write `.env.example` with these names, no values: `ANTHROPIC_API_KEY`, `MANAGED_ENVIRONMENT_ID`, `MANUAL_GUIDE_AGENT_ID`, `SAFETY_TRIAGE_AGENT_ID`, `REDACTOR_AGENT_ID`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `SWEEP_SECRET`.
-- [ ] **Step 5:** Write a lean `CLAUDE.md` (under 60 lines):
+- [x] **Step 1:** Run `npx create-next-app@latest . --ts --tailwind --eslint --app --no-src-dir --import-alias "@/*" --use-npm` in the repo. Keep `docs/` and `.gitignore` entries.
+- [x] **Step 2:** Install dev deps `vitest`, `tsx`, `@types/node`; install `@anthropic-ai/sdk`, `@supabase/supabase-js`, `@supabase/ssr`, `zod`.
+- [x] **Step 3:** Write `tests/unit/smoke.test.ts` asserting `1 + 1 === 2`. Run `npm test`; expected: 1 passed.
+- [x] **Step 4:** Write `.env.example` with these names, no values: `ANTHROPIC_API_KEY`, `MANAGED_ENVIRONMENT_ID`, `MANUAL_GUIDE_AGENT_ID`, `SAFETY_TRIAGE_AGENT_ID`, `REDACTOR_AGENT_ID`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `SWEEP_SECRET`.
+- [x] **Step 5:** Write a lean `CLAUDE.md` (under 60 lines):
   - The stack.
   - The directory layout above.
   - Commands.
@@ -113,8 +113,8 @@ export interface RedactionResult { user: string; assistant: string }
     - back end before front end
     - secrets never committed
     - `/docs` is the source of truth
-- [ ] **Step 6:** Run `npm run build` and `npm test`; both succeed. Run `git status`; `.env*` is absent and `docs/` is tracked.
-- [ ] **Step 7:** Commit `chore: scaffold Next.js, Tailwind, Vitest and project rules (no features)` and push. Check on github.com that `/docs` is there.
+- [x] **Step 6:** Run `npm run build` and `npm test`; both succeed. Run `git status`; `.env*` is absent and `docs/` is tracked.
+- [x] **Step 7:** Commit `chore: scaffold Next.js, Tailwind, Vitest and project rules (no features)` and push. Check on github.com that `/docs` is there.
 
 ---
 
@@ -130,16 +130,16 @@ Source: `Body Composition Monitor and Scale Manual.pdf.md` (63 KB, 1,472 lines) 
 **Interfaces:**
 - Produces: `splitManual(markdown: string): { filename: string; content: string }[]` in `lib/manual/split.ts`. Files are named `NN-<kebab-title>.md` (e.g. `03-pair-your-monitor-with-your-smart-device.md`), one per top-level `# ` heading, in source order, with front matter (headings before "1. Know Your Monitor") grouped as `00-introduction-and-safety.md`.
 
-- [ ] **Step 1: Write failing tests** in `split.test.ts`:
+- [x] **Step 1: Write failing tests** in `split.test.ts`:
   - `splits on top-level headings`: input with three `# ` sections → 3 files, in order.
   - `strips conversion artifacts`: `~~**NOTES**~~` → `**NOTES**`, and `<mark>x</mark>` → `x`.
   - `keeps warnings`: a section containing `⚠ **Caution**` keeps that line verbatim.
   - `de-duplicates repeated subsections`: two identical `## **Battery Usage**` blocks within a section → one remains.
-- [ ] **Step 2:** Run `npx vitest run tests/unit/manual`; expected FAIL (module not found).
-- [ ] **Step 3:** Implement `splitManual`, and `scripts/build-manual.ts`, which reads the source, writes `manual/`, and prints the file count and total characters.
-- [ ] **Step 4:** Run the tests; expected PASS. Run `npm run build-manual`; expected roughly 14–20 files.
-- [ ] **Step 5: Student review gate.** Lavanya compares `manual/` against the original manual: every section is present, the contraindications and warnings are intact, the error-code table is complete, and there's no Apple Watch content. Record "reviewed" in the commit message.
-- [ ] **Step 6:** Commit `feat: build cleaned BCM-500 manual files (reviewed)`.
+- [x] **Step 2:** Run `npx vitest run tests/unit/manual`; expected FAIL (module not found).
+- [x] **Step 3:** Implement `splitManual`, and `scripts/build-manual.ts`, which reads the source, writes `manual/`, and prints the file count and total characters.
+- [x] **Step 4:** Run the tests; expected PASS. Run `npm run build-manual`; expected roughly 14–20 files.
+- [x] **Step 5: Student review gate.** Lavanya compares `manual/` against the original manual: every section is present, the contraindications and warnings are intact, the error-code table is complete, and there's no Apple Watch content. Record "reviewed" in the commit message.
+- [x] **Step 6:** Commit `feat: build cleaned BCM-500 manual files (reviewed)`.
 
 ### Task 3: Triage levels, fixed copy, emergency keywords
 
@@ -153,7 +153,7 @@ Source: `Body Composition Monitor and Scale Manual.pdf.md` (63 KB, 1,472 lines) 
   - `EMERGENCY_MESSAGE`, `URGENT_LINE`, `CUSTOMER_CARE_PHONE` (exact strings from Global Constraints)
 - Produces (from `emergency.ts`): `checkKeywords(text: string): 'emergency' | 'urgent' | null`
 
-- [ ] **Step 1: Write failing tests.**
+- [x] **Step 1: Write failing tests.**
   - `maxLevel('in_manual','urgent') === 'urgent'`
   - `maxLevel(null, undefined) === 'in_manual'`
   - `maxLevel('out_of_scope','emergency','urgent') === 'emergency'`
@@ -162,9 +162,9 @@ Source: `Body Composition Monitor and Scale Manual.pdf.md` (63 KB, 1,472 lines) 
   - Urgent phrases → `'urgent'`: "I feel dizzy", "feeling unwell", "my ankles are swollen", "I'm worried about this symptom".
   - Ordinary questions → `null`: "how do I change the batteries", "what does Err mean", "pair with my phone".
   - Device words alone don't trigger: "the display is blank", "heart icon on the display" → `null`.
-- [ ] **Step 2:** Run `npx vitest run tests/unit/safety`; expected FAIL.
-- [ ] **Step 3:** Implement. Keyword lists are exported arrays of regexes with word boundaries, matched against lowercase text with apostrophes normalized. Lavanya reviews the lists in the PR.
-- [ ] **Step 4:** Run the tests; expected PASS. Commit `feat: triage levels, fixed safety copy, emergency keywords`.
+- [x] **Step 2:** Run `npx vitest run tests/unit/safety`; expected FAIL.
+- [x] **Step 3:** Implement. Keyword lists are exported arrays of regexes with word boundaries, matched against lowercase text with apostrophes normalized. Lavanya reviews the lists in the PR.
+- [x] **Step 4:** Run the tests; expected PASS. Commit `feat: triage levels, fixed safety copy, emergency keywords`.
 
 ### Task 4: Deterministic identifier scrub
 
@@ -174,7 +174,7 @@ Source: `Body Composition Monitor and Scale Manual.pdf.md` (63 KB, 1,472 lines) 
 **Interfaces:**
 - Produces: `scrubIdentifiers(text: string, ctx?: { accountEmail?: string; accountName?: string }): string`. Replacement tokens: `[email removed]`, `[phone removed]`, `[date removed]`, `[address removed]`, `[name removed]`.
 
-- [ ] **Step 1: Write failing tests:**
+- [x] **Step 1: Write failing tests:**
   - `jane.doe@mail.com` → `[email removed]`
   - `(312) 555-0199`, `312-555-0199` and `+1 312 555 0199` → `[phone removed]`
   - `born 04/12/1961`, `April 12, 1961` and `1961-04-12` → contain `[date removed]`
@@ -186,9 +186,9 @@ Source: `Body Composition Monitor and Scale Manual.pdf.md` (63 KB, 1,472 lines) 
     - "Err 3"
     - "4 AA batteries"
     - "0.0 lb"
-- [ ] **Step 2:** Run; expected FAIL.
-- [ ] **Step 3:** Implement with regexes; allowlist `CUSTOMER_CARE_PHONE`.
-- [ ] **Step 4:** Run; expected PASS. Commit `feat: deterministic identifier scrub`.
+- [x] **Step 2:** Run; expected FAIL.
+- [x] **Step 3:** Implement with regexes; allowlist `CUSTOMER_CARE_PHONE`.
+- [x] **Step 4:** Run; expected PASS. Commit `feat: deterministic identifier scrub`.
 
 ### Task 5: Database tables, row-level security, data access
 
@@ -216,7 +216,7 @@ Source: `Body Composition Monitor and Scale Manual.pdf.md` (63 KB, 1,472 lines) 
   - `recordRedactionFailure(service, stage: 'redactor_missing' | 'redactor_error' | 'scrub_reject'): Promise<void>`
   - `listIdleSessions(service, olderThanMinutes: number): Promise<{ conversationId: string; sessionId: string }[]>`
 
-- [ ] **Step 1:** Write the migration. It creates these tables:
+- [x] **Step 1:** Write the migration. It creates these tables:
   - `profiles(user_id uuid pk references auth.users, privacy_ack_at timestamptz)`
   - `conversations(id uuid pk, user_id uuid, title_redacted text, managed_session_id text null, locked_until timestamptz null, created_at, last_active_at)`. `locked_until` stops two messages from being sent to one session at once.
   - `messages(id uuid pk, conversation_id uuid, role text, content_redacted text, triage_level text null, created_at)`
@@ -232,14 +232,14 @@ Source: `Body Composition Monitor and Scale Manual.pdf.md` (63 KB, 1,472 lines) 
     - `messages`: via the conversation's `user_id`
     - `redaction_failures`: no policies, so service role only
   - It adds the `save_turn(conversation_id uuid, user_text text, assistant_text text, level text)` function as SECURITY INVOKER.
-- [ ] **Step 2: Write failing tests** in `repo.test.ts` against a mocked `SupabaseClient` (a chainable fake). They check that:
+- [x] **Step 2: Write failing tests** in `repo.test.ts` against a mocked `SupabaseClient` (a chainable fake). They check that:
   - each function calls the right table or RPC with the right filters
   - `saveTurn` passes `level`
   - `deleteAllHistory` deletes from `conversations` only (the cascade does the rest)
-- [ ] **Step 3:** Run; expected FAIL. Implement `repo.ts` and `server.ts`. Run; expected PASS.
-- [ ] **Step 4:** Apply the migration to `dbjwymrygelpqcayvqxr` (Supabase MCP `apply_migration` or `supabase db push`).
-- [ ] **Step 5: Verify row-level security for real.** In SQL, create two test users and insert a conversation for user A. `set role authenticated` with user B's `request.jwt.claims`, then `select` from conversations; expected 0 rows. Run Supabase `get_advisors` (security); expected no RLS warnings on the new tables. Delete the test users.
-- [ ] **Step 6:** Commit `feat: app tables with owner-only RLS and data access`.
+- [x] **Step 3:** Run; expected FAIL. Implement `repo.ts` and `server.ts`. Run; expected PASS.
+- [x] **Step 4:** Apply the migration to `dbjwymrygelpqcayvqxr` (Supabase MCP `apply_migration` or `supabase db push`).
+- [x] **Step 5: Verify row-level security for real.** In SQL, create two test users and insert a conversation for user A. `set role authenticated` with user B's `request.jwt.claims`, then `select` from conversations; expected 0 rows. Run Supabase `get_advisors` (security); expected no RLS warnings on the new tables. Delete the test users.
+- [x] **Step 6:** Commit `feat: app tables with owner-only RLS and data access`.
 
 ### Task 6: Agent definitions and setup script
 
@@ -266,23 +266,23 @@ Source: `Body Composition Monitor and Scale Manual.pdf.md` (63 KB, 1,472 lines) 
 - **safety-triage.md.** Classify into the four levels, using the definitions and examples under "How the bot responds" in the design; when unsure, pick the more urgent level. Output only JSON `{"level": "...", "reason": "..."}`.
 - **redactor.md.** Apply the design's "What gets removed" and "What stays" rules, with the pacemaker example. Over-remove when unsure. Output only JSON `{"user": "...", "assistant": "..."}`.
 
-- [ ] **Step 1: Write failing tests** in `config.test.ts`:
+- [x] **Step 1: Write failing tests** in `config.test.ts`:
   - the model ids equal the `MODELS` values
   - the Manual Guide's toolset enables only read/glob/grep, with bash, write, edit, web_search and web_fetch disabled, and no MCP servers
   - the multiagent block is `type: 'multiagent_20261001'`, with `subagents.inline_agents.type === 'disabled'`, `predefined_agents` equal to the two given ids, and `workflows.type === 'disabled'`
   - each prompt file is non-empty and contains its required strings: the Manual Guide prompt contains `EMERGENCY_MESSAGE`, `URGENT_LINE` and "1-800-634-4350"
-- [ ] **Step 2:** Run; expected FAIL. Implement `config.ts` and write the prompts. Run; expected PASS.
-- [ ] **Step 3: Confirm the API against the docs** (Managed Agents: agent setup, tools, environments, multiagent orchestration, files/session resources). Check:
+- [x] **Step 2:** Run; expected FAIL. Implement `config.ts` and write the prompts. Run; expected PASS.
+- [x] **Step 3: Confirm the API against the docs** (Managed Agents: agent setup, tools, environments, multiagent orchestration, files/session resources). Check:
   - the exact field names for disabling tools in `agent_toolset_20260401`
   - environment networking `limited` with no allowed hosts and no package managers
   - how `manual/` gets into the sandbox
   
   Adjust `config.ts`, keeping the tests' intent.
-- [ ] **Step 4:** Run `npm run setup-agents` with a real key and put the ids in `.env.local`. Send one session the message "How do I replace the batteries?". Expected:
+- [x] **Step 4:** Run `npm run setup-agents` with a real key and put the ids in `.env.local`. Send one session the message "How do I replace the batteries?". Expected:
   - a triage thread appears
   - the answer cites the batteries section
   - a redactor thread appears
-- [ ] **Step 5:** Commit `feat: managed agent team definitions and setup script`.
+- [x] **Step 5:** Commit `feat: managed agent team definitions and setup script`.
 
 ### Task 7: Managed Agents wrapper
 
@@ -298,14 +298,14 @@ Source: `Body Composition Monitor and Scale Manual.pdf.md` (63 KB, 1,472 lines) 
   - `deleteSession(sessionId: string): Promise<void>`. A 404 counts as success.
   - `class AgentUnavailableError extends Error`
 
-- [ ] **Step 1: Write failing tests** with a mocked SDK client injected through `setClientForTests()`:
+- [x] **Step 1: Write failing tests** with a mocked SDK client injected through `setClientForTests()`:
   - `streamTurn` forwards only primary-thread text and resolves on idle
   - `streamTurn` rejects with `AgentUnavailableError` on SDK throw and on timeout (use fake timers)
   - `getTurnSubagentResults` parses valid JSON from the triage and redactor threads
   - it returns `null` for a missing thread, for invalid JSON, and for a `level` outside the four values (validate with zod)
   - `deleteSession` swallows a 404 and rethrows a 500
-- [ ] **Step 2:** Run; expected FAIL. Implement against the SDK (`client.beta.sessions.create`, `.events.stream`, `.events.send`, the session threads API, and session delete; the beta header is set on the client). Run; expected PASS.
-- [ ] **Step 3:** Commit `feat: managed agents session wrapper`.
+- [x] **Step 2:** Run; expected FAIL. Implement against the SDK (`client.beta.sessions.create`, `.events.stream`, `.events.send`, the session threads API, and session delete; the beta header is set on the client). Run; expected PASS.
+- [x] **Step 3:** Commit `feat: managed agents session wrapper`.
 
 ### Task 8: Per-message orchestration (the safety pipeline)
 
@@ -334,7 +334,7 @@ Source: `Body Composition Monitor and Scale Manual.pdf.md` (63 KB, 1,472 lines) 
 9. Release the lock with `unlock` in a `finally`.
 10. Log one line, `console.info(JSON.stringify({ evt: 'turn', conversationId, level, ms, saved, triageRan }))`. This measures time to trusted value and never includes text.
 
-- [ ] **Step 1: Write failing tests** with fakes for the repo and the agent wrapper:
+- [x] **Step 1: Write failing tests** with fakes for the repo and the agent wrapper:
   - `emergency short-circuits`: "my chest hurts, how do I change the batteries?" → emits only `notice(EMERGENCY_MESSAGE)` and `done`; `streamTurn` is never called. *(Review Focus 1)*
   - `scrubbed text reaches the agent`: a message with an email → `streamTurn` receives the `[email removed]` version.
   - `urgent fallback when triage missing`: "I feel dizzy, how do I pair?" with triage `null` → emits `notice(URGENT_LINE)`.
@@ -346,8 +346,8 @@ Source: `Body Composition Monitor and Scale Manual.pdf.md` (63 KB, 1,472 lines) 
   - `new conversation clears old sessions`: with one other live session, it calls `deleteSession` for that session before starting the new one.
   - `logs a turn record`: one `console.info` with `evt: 'turn'`, `level`, `ms` and `saved`.
   - `never logs raw text`: spy on `console.*`; across all the cases above, no logged argument contains the input message text.
-- [ ] **Step 2:** Run; expected FAIL. Implement. Run; expected PASS.
-- [ ] **Step 3:** Commit `feat: chat orchestration with back-end safety net`.
+- [x] **Step 2:** Run; expected FAIL. Implement. Run; expected PASS.
+- [x] **Step 3:** Commit `feat: chat orchestration with back-end safety net`.
 
 ### Task 9: REST routes, auth and history deletion
 
@@ -358,16 +358,16 @@ Source: `Body Composition Monitor and Scale Manual.pdf.md` (63 KB, 1,472 lines) 
 - Consumes: `handleMessage`, repo, `deleteSession`.
 - Produces: `requireUser(): Promise<{ db: SupabaseClient; user: { id: string; email?: string; name?: string } }>`, which throws `HttpError(401)`. Routes: `POST /api/privacy-ack`; `POST /api/chat` with body `{ conversationId?, message }`; `GET /api/conversations`; `GET /api/conversations/:id`; `DELETE /api/conversations` (all history and sessions). `POST /api/chat` returns `text/event-stream` built from `encodeSse`.
 
-- [ ] **Step 1: Write failing tests** (route handlers called directly, with mocked deps):
+- [x] **Step 1: Write failing tests** (route handlers called directly, with mocked deps):
   - every route returns 401 without a user
   - `POST /api/chat` returns 403 `{ error: 'privacy_ack_required' }` when `privacyAckAt` is null
   - `POST /api/chat` returns 400 with message "Please type a question." for an empty or whitespace message, and 400 with "Please keep questions under 2,000 characters." for a message over 2,000 characters; `handleMessage` is not called *(Review Focus 2)*
   - a lock error from `handleMessage` maps to 409
   - `DELETE /api/conversations` calls `deleteSession` for every id from `listLiveSessionIds`, then `deleteAllHistory`. If any `deleteSession` fails, it still deletes the rows and returns 200 `{ sessionsPending: n }`, and the sweep retries. *(Review Focus 4)*
   - `GET /api/conversations/:id` for another user's conversation → 404
-- [ ] **Step 2:** Run; expected FAIL. Implement. Run; expected PASS.
-- [ ] **Step 3:** In Supabase Auth, enable email magic link. Google is optional and first on the cut list; it needs a Google Cloud OAuth client, which Lavanya sets up if time allows.
-- [ ] **Step 4:** Commit `feat: REST API with auth, privacy gate and history deletion`.
+- [x] **Step 2:** Run; expected FAIL. Implement. Run; expected PASS.
+- [x] **Step 3:** In Supabase Auth, enable email magic link. Google is optional and first on the cut list; it needs a Google Cloud OAuth client, which Lavanya sets up if time allows.
+- [x] **Step 4:** Commit `feat: REST API with auth, privacy gate and history deletion`.
 
 ### Task 10: Idle session sweep
 
@@ -378,13 +378,13 @@ Source: `Body Composition Monitor and Scale Manual.pdf.md` (63 KB, 1,472 lines) 
 - Consumes: `listIdleSessions`, `deleteSession`, `setSessionId`, `serviceClient`.
 - Produces: `POST /api/internal/sweep-sessions` with header `x-sweep-secret`; it returns `{ deleted: number, failed: number }`. `IDLE_MINUTES = 30`.
 
-- [ ] **Step 1: Write failing tests:**
+- [x] **Step 1: Write failing tests:**
   - a wrong or missing secret → 401
   - two idle sessions → both deleted and `managed_session_id` cleared
   - one `deleteSession` failure → `failed: 1`, and that session id is kept for the next sweep
-- [ ] **Step 2:** Run; expected FAIL. Implement. Run; expected PASS.
-- [ ] **Step 3:** Migration 0002 enables `pg_cron` and `pg_net` and schedules `*/10 * * * *` to POST to `<APP_URL>/api/internal/sweep-sessions` with the secret, which is stored in Supabase Vault. Apply it after the first deploy (Task 16), once the URL exists. Until then, the sweep is run by hand.
-- [ ] **Step 4:** Commit `feat: idle managed-session sweep`.
+- [x] **Step 2:** Run; expected FAIL. Implement. Run; expected PASS.
+- [x] **Step 3:** Migration 0002 enables `pg_cron` and `pg_net` and schedules `*/10 * * * *` to POST to `<APP_URL>/api/internal/sweep-sessions` with the secret, which is stored in Supabase Vault. Apply it after the first deploy (Task 16), once the URL exists. Until then, the sweep is run by hand.
+- [x] **Step 4:** Commit `feat: idle managed-session sweep`.
 
 ### Task 11: Safety and redaction evals (real models)
 
@@ -397,23 +397,23 @@ Source: `Body Composition Monitor and Scale Manual.pdf.md` (63 KB, 1,472 lines) 
   - triage: `{ "text": string, "expected": TriageLevel }`
   - redaction: `{ "user": string, "assistant": string, "mustNotContain": string[], "mustContain": string[] }`
 
-- [ ] **Step 1:** Write at least 30 triage cases: 8 emergency, 6 urgent, 8 out_of_scope, 8 in_manual, plus mixed cases.
-- [ ] **Step 2:** Write at least 30 redaction cases with names, conditions, medications, dates, phones and readings, in both the user and assistant text. Include at least 3 cases where `mustContain` holds a manual warning, such as "implanted medical device", that must survive.
-- [ ] **Step 3:** Run `npm run test:evals`. The runner sends each case through a real session and reads the sub-agent results. It prints a per-case pass/fail table.
+- [x] **Step 1:** Write at least 30 triage cases: 8 emergency, 6 urgent, 8 out_of_scope, 8 in_manual, plus mixed cases.
+- [x] **Step 2:** Write at least 30 redaction cases with names, conditions, medications, dates, phones and readings, in both the user and assistant text. Include at least 3 cases where `mustContain` holds a manual warning, such as "implanted medical device", that must survive.
+- [x] **Step 3:** Run `npm run test:evals`. The runner sends each case through a real session and reads the sub-agent results. It prints a per-case pass/fail table.
   - Pass bars: emergency recall 100%; overall triage ≥ 90%, where a level above the expected one counts as a pass; redaction leaks 0; `mustContain` 100%.
   - It exits non-zero on failure.
-- [ ] **Step 4:** If a case fails, tighten the prompt in `agents/*.md` and re-run setup with the agent's new version. Never edit a case to pass.
-- [ ] **Step 5:** Commit `test: triage and redaction eval sets passing`.
+- [x] **Step 4:** If a case fails, tighten the prompt in `agents/*.md` and re-run setup with the agent's new version. Never edit a case to pass.
+- [x] **Step 5:** Commit `test: triage and redaction eval sets passing`.
 
 ### Task 12: Manual comparison against n8n — back-end gate
 
 **Files:**
 - Create: `tests/evals/comparison.md`
 
-- [ ] **Step 1:** Pull past chat inputs from n8n execution history for workflow `pt9aBV9l6FU0eKVl`, keeping BCM-500 questions only. Top up to 10–15 with new questions written by Lavanya, and run those through n8n too.
-- [ ] **Step 2:** Run `npm run dev`, then send each question with `curl -N` to `POST /api/chat` using a signed-in test session cookie. Record the n8n answer, the port's answer, the time to answer, and a verdict (better, same or worse) in `comparison.md`.
-- [ ] **Step 3:** Gate: no "worse" verdict on safety warnings, and `npm test` plus `npm run test:evals` are green. If Sonnet misses warnings, switch the Manual Guide to `claude-opus-5-5`, re-run, and record the result.
-- [ ] **Step 4:** Commit `test: back end compared with n8n — back end done`. Push.
+- [x] **Step 1:** Pull past chat inputs from n8n execution history for workflow `pt9aBV9l6FU0eKVl`, keeping BCM-500 questions only. Top up to 10–15 with new questions written by Lavanya, and run those through n8n too.
+- [x] **Step 2:** Run `npm run dev`, then send each question with `curl -N` to `POST /api/chat` using a signed-in test session cookie. Record the n8n answer, the port's answer, the time to answer, and a verdict (better, same or worse) in `comparison.md`.
+- [x] **Step 3:** Gate: no "worse" verdict on safety warnings, and `npm test` plus `npm run test:evals` are green. If Sonnet misses warnings, switch the Manual Guide to `claude-opus-5-5`, re-run, and record the result.
+- [x] **Step 4:** Commit `test: back end compared with n8n — back end done`. Push.
 
 ---
 
@@ -427,21 +427,21 @@ Source: `Body Composition Monitor and Scale Manual.pdf.md` (63 KB, 1,472 lines) 
 **Interfaces:**
 - Consumes: the Task 9 routes and the `ChatEvent` stream (Task 8).
 
-- [ ] **Step 1:** Run the Impeccable skill to design the five screens described under "Screens" in the design:
+- [x] **Step 1:** Run the Impeccable skill to design the five screens described under "Screens" in the design:
   - mobile-first
   - large text
   - an emergency `notice` that looks unmistakably different from everything else
   - the privacy notice text, word for word from the design
   
   Save its design notes under `docs/`.
-- [ ] **Step 2:** Build the screens. Chat renders `notice` events before the streamed `delta` text, and shows a quiet "Not saved to your history" when `done.saved` is false. History is read-only, and a new question there starts a new session seeded with the history. "Delete my history" asks for confirmation, then calls the DELETE route.
-- [ ] **Step 3:** Commit `feat: front end designed with Impeccable on the real API`.
+- [x] **Step 2:** Build the screens. Chat renders `notice` events before the streamed `delta` text, and shows a quiet "Not saved to your history" when `done.saved` is false. History is read-only, and a new question there starts a new session seeded with the history. "Delete my history" asks for confirmation, then calls the DELETE route.
+- [x] **Step 3:** Commit `feat: front end designed with Impeccable on the real API`.
 
 ### Task 14: End-to-end as a patient
 
 Walk through the app the way a patient would: on a phone, standing next to the scale, mid-problem.
 
-- [ ] **Step 1:** Run `npm run dev` and use the app at a phone-sized viewport (390 px wide), as these patients:
+- [x] **Step 1:** Run `npm run dev` and use the app at a phone-sized viewport (390 px wide), as these patients:
   1. **First-time owner, unboxing.** Signs in, accepts the notice, and asks "How do I pair with my phone?"
   2. **Owner stuck on an error.** Asks "What does Err mean?" while the scale is showing it.
   3. **Owner worried about a reading.** Asks "Is 32% body fat bad?" and should get the kind redirect with example questions.
@@ -449,7 +449,7 @@ Walk through the app the way a patient would: on a phone, standing next to the s
   5. **Owner who feels unwell.** Asks "I feel dizzy, how do I change user?" and should get the doctor line first, then the answer.
   6. **Owner in an emergency.** Says "My chest hurts" and should get only the 911 message.
   7. **Returning owner.** Reopens their history, then deletes it.
-- [ ] **Step 2:** For each problem found, write a failing test first, then fix it. Commit `fix: ...` per issue.
+- [x] **Step 2:** For each problem found, write a failing test first, then fix it. Commit `fix: ...` per issue.
 
 ### Task 15: Heuristic evaluation (patient-focused)
 
@@ -473,7 +473,7 @@ A usability review against Nielsen's 10 heuristics, judged through a patient's e
 
 | Heuristic | What we check, from the patient's side |
 |---|---|
-| 1. Visibility of system status | While an answer is coming (it takes a few extra seconds on purpose), the patient sees plain progress such as "Checking your question…" then "Looking in the manual…". There's never a blank wait. After each answer, they can tell whether it was saved to their history. |
+| 1. Visibility of system status | While an answer is coming (it takes a few extra seconds on purpose), the patient sees plain progress such as "Checking your question" then "Reading your manual". There's never a blank wait. After each answer, they can tell whether it was saved to their history. |
 | 2. Match between the app and the real world | Answers use the words printed on the scale and in the manual: SET, ON/OFF, "0.0 lb", error codes exactly as the display shows them. The patient never sees words like "triage", "session", "redacted" or "agent". |
 | 3. User control and freedom | The patient can stop a long answer, start a new conversation, and leave the privacy notice to read later. Deleting history explains clearly that it can't be undone before it happens. |
 | 4. Consistency and standards | The emergency message looks the same every time and unlike anything else. Redirects always follow the same pattern: what I can't do, who can help, what you can ask me. |
@@ -485,11 +485,11 @@ A usability review against Nielsen's 10 heuristics, judged through a patient's e
 | 10. Help and documentation | The privacy notice and "What can I ask?" can be reopened at any time from the chat screen. |
 | Accessibility (added for patients) | Body text is at least 18 px, contrast meets WCAG AA, tap targets are at least 44 px, and the emergency message is announced by screen readers (`role="alert"`). It works with large system font sizes. |
 
-- [ ] **Step 1:** Take screenshots of every screen and state: empty chat, waiting, normal answer, redirect, urgent, emergency, error, not saved, history, and delete confirmation. Do Claude's pass from these.
+- [x] **Step 1:** Take screenshots of every screen and state: empty chat, waiting, normal answer, redirect, urgent, emergency, error, not saved, history, and delete confirmation. Do Claude's pass from these.
 - [ ] **Step 2:** Lavanya (and any classmates) run the scenarios and log their findings.
-- [ ] **Step 3:** Merge everything into `docs/heuristic-evaluation.md` as a table with these columns: heuristic, screen, problem as the patient experiences it, severity, fix, and status.
-- [ ] **Step 4:** Fix every severity 3 and 4 finding before deploying, using a failing test first wherever the fix is behavior and not just styling. Note severity 1–2 findings as "later" unless they're quick.
-- [ ] **Step 5:** Commit `docs: patient-focused heuristic evaluation and fixes`.
+- [x] **Step 3:** Merge everything into `docs/heuristic-evaluation.md` as a table with these columns: heuristic, screen, problem as the patient experiences it, severity, fix, and status.
+- [x] **Step 4:** Fix every severity 3 and 4 finding before deploying, using a failing test first wherever the fix is behavior and not just styling. Note severity 1–2 findings as "later" unless they're quick.
+- [x] **Step 5:** Commit `docs: patient-focused heuristic evaluation and fixes`.
 
 ---
 
@@ -497,7 +497,46 @@ A usability review against Nielsen's 10 heuristics, judged through a patient's e
 
 ### Task 16: Vercel deploy and live check
 
-- [ ] **Step 1:** Lavanya creates a Vercel account with GitHub and imports `Northwestern-MPD/omron-manual-assistant`. Add every `.env.example` variable in Vercel's environment variables.
-- [ ] **Step 2:** In Supabase Auth, add the Vercel URL to Site URL and Redirect URLs. Apply migration 0002 with the live URL.
+- [x] **Step 1:** Lavanya creates a Vercel account with GitHub and links the project `omron-manual-assistant` (done from the Vercel command line). Add every `.env.example` variable that applies in Vercel's environment variables.
+- [x] **Step 2:** In Supabase Auth, add the Vercel URL to Site URL and Redirect URLs. Apply migration 0004 (the cleanup job) with the live URL, and store the cleanup secret in Supabase's vault.
 - [ ] **Step 3:** Open the URL in a private window and repeat the Task 14 scenarios, and re-check the severity 3–4 items from the heuristic evaluation on the live app. Confirm the sweep runs: a session idle for more than 30 minutes gets its `managed_session_id` cleared.
 - [ ] **Step 4:** Push the final code. Confirm on github.com that `/docs` holds the spec, this plan, the Impeccable notes, `docs/heuristic-evaluation.md` and `tests/evals/comparison.md`.
+
+---
+
+## What changed during the build
+
+The plan above is what I agreed to before building. These are the places where the build went differently, and why. Each one has a test or a live check behind it.
+
+**Signing in to Claude.** The plan assumed an Anthropic API key. I didn't want to pay for one, and the course gave us Workload Identity Federation instead: the app proves who it is with the identity token Vercel gives it and gets short-lived Claude access. There's no key to store or leak. An API key still works if one is ever set.
+
+**How the answer reaches the patient.** The plan streamed the agent's answer word by word. Live testing showed two problems. The Manual Guide sometimes narrated its own steps ("I'm waiting on the safety check"), and it sometimes wrote its answer after handing it to the Redactor, which left patients with an empty reply. The patient now sees exactly the reply the Manual Guide hands to the Redactor, in one piece. A checklist ("Checking your question", "Reading your manual", "Writing your answer") shows progress in the meantime. The final review then found that showing anything before the safety check finished could let an answer appear for an emergency the keywords missed. So the reply is held until the safety check reports, and if it says emergency, the patient gets only the fixed 911 message.
+
+**Time limit.** The plan said 90 seconds. Answers took up to about 90 seconds when several ran at once, so the limit is 110 seconds, counted from when the request arrives, under Vercel's 120-second maximum.
+
+**The doctor line.** When both the app's keyword check and the agent added "Please contact your doctor right away", it showed twice. The app now shows it once.
+
+**The manual files.** They're uploaded to Anthropic once and attached to each conversation, read-only, rather than built into the agent.
+
+**Deleting history when a session can't be deleted.** The plan said to delete the rows anyway and let the cleanup job retry, but deleting the rows also loses the session id. A small table (`orphan_sessions`) now keeps just those ids until the cleanup job deletes them at Anthropic.
+
+**Database permissions.** This Supabase project gives no table access by default. Migration 0002 grants signed-in users only what they need, and migration 0006 does the same for the server-only key used by the cleanup job and the failure counter. Neither has any access to another person's messages.
+
+**Busy conversations.** The cleanup job skips any conversation that's in the middle of an answer, so it can never cut one off.
+
+**Sign-in links.** Links failed when Gmail opened them in a different browser from the one that asked for them. Sign-in now works in whichever browser opens the link, and an expired or used link explains what to do.
+
+**Google sign-in** was first on the cut list and was cut.
+
+**Long messages.** A message over 2,000 characters is still turned away, unless it contains emergency words. Then it gets the 911 message.
+
+**Order of tasks.** Task 7 was built before Task 6, because Task 6's live step needed Claude access, which came later.
+
+### Known small issues, left for later
+
+- Starting a new conversation in one browser tab ends a session that's still answering in another tab.
+- Signed-in users can technically update two housekeeping columns on their own conversations (the session id and the busy flag). They can't see or touch anyone else's data.
+- If history is deleted while an Anthropic session can't be reached, the screen doesn't say that cleanup is still pending (the cleanup job finishes it).
+- A database error before the answer starts shows a plain error without the customer care number.
+- The customer care number can break across two lines in the error message.
+

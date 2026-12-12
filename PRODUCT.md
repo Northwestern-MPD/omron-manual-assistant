@@ -21,13 +21,13 @@ An independent helper for the BCM-500, built as a Northwestern MPD2 class projec
 ## Operating Context
 
 - Phone in one hand, standing barefoot next to the scale, often in a bathroom; the scale's display shows codes like "Err", "0.0 lb", and the −/0/+/++ symbols.
-- Answers take roughly 15–80 seconds because of safety checks; progress ("Checking your question…", "Reading the manual…") is shown while waiting.
-- Signed in with an emailed link (Google optional). Past conversations are kept with personal details removed and can be deleted.
+- Answers take roughly 15–80 seconds because of safety checks; progress ("Checking your question", "Reading your manual", "Writing your answer") is shown while waiting.
+- Signed in with an emailed link. Past conversations are kept with personal details removed and can be deleted.
 
 ## Capabilities and Constraints
 
 - Screens: sign-in, privacy notice (accepted before the first question), chat, history list and read-only past conversation, delete-history confirmation.
-- Back end (built): streaming chat events (meta, status, notice emergency/urgent, the reply, done with saved flag, error), privacy acknowledgement, conversation list/detail, delete all.
+- Back end (built): chat events (meta, status, notice emergency/urgent, the reply in one piece after the safety check, done with saved flag, error), privacy acknowledgement, conversation list/detail, delete all.
 - Fixed safety copy is never rewritten: "Please call 911 or go to the nearest emergency room now." and "Please contact your doctor right away."
 - Never interprets readings, never gives medical advice, never asks for age, sex or health details.
 - Questions over 2,000 characters are rejected kindly.

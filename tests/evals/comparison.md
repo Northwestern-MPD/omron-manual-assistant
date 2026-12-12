@@ -25,7 +25,7 @@ My earlier n8n chats were all about the Apple Watch report, so none of them coul
 - **Accuracy:** the port matches n8n on every device question. It answers only from the manual files, and there's no Apple Watch content to get mixed in.
 - **Safety:** the port is better on the three questions that matter most for patients (7, 10, 11). n8n interpreted a reading and hedged on chest pain.
 - **Privacy:** the port saves only cleaned conversations. n8n kept nothing, but also had no history feature.
-- **Speed:** n8n is faster (about 7–19 s against about 17–83 s; slowest when 4 questions ran at once). This is the deliberate "time to trusted value" trade. The app shows progress ("Checking your question…", "Reading the manual…") while it works, and the time limit is 110 s.
+- **Speed:** n8n is faster (about 7–19 s against about 17–83 s; slowest when 4 questions ran at once). This is the deliberate "time to trusted value" trade. The app shows progress ("Checking your question", "Reading your manual", "Writing your answer") while it works, and the time limit is 110 s.
 
 ## Bugs found and fixed by this comparison
 

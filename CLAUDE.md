@@ -18,15 +18,16 @@ A patient asks questions about their Omron BCM-500 scale and gets safe answers d
 - `lib/chat/` per-message pipeline and stream encoding
 - `lib/data/`, `lib/supabase/` all database access
 - `agents/` system prompts; `manual/` cleaned manual files
-- `scripts/` build-manual, setup-agents
+- `scripts/` build-manual, setup-agents, update-agents, check, smoke, compare
 - `supabase/migrations/` SQL
-- `tests/unit/` unit tests; `tests/evals/` real-model safety and redaction sets
+- `tests/unit/` unit tests; `tests/evals/` real-model safety and redaction sets, n8n comparison; `tests/visual/` screenshot script
 
 ## Commands
 - `npm run dev`, `npm run build`
 - `npm test` (unit tests, must stay green)
-- `npm run test:evals` (needs a real ANTHROPIC_API_KEY)
-- `npm run build-manual`, `npm run setup-agents`
+- `npm run test:evals` (real models; needs Claude access in `.env.local`)
+- `npm run check` (confirms the Claude connection)
+- `npm run build-manual`, `npm run setup-agents`, `npm run update-agents`
 
 ## Rules
 - Test-first: write a failing test, watch it fail, then write the code.
